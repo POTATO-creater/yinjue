@@ -5,75 +5,96 @@ import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import com.yinjue.music.BuildConfig
+import com.yinjue.music.util.StartupTrace.Stage
+import java.util.Locale
 
 /**
- * 冷启动耗时打点。
+ * 冷启动打点采集器。
  *
- * 为什么用 `Process.getStartUptimeMillis()` 而不是自己在 Application 里记 t0：
- * 进程起点才是「用户点图标」的真实时间点。从 Application.onCreate 开始算
- * 会漏掉 zygote fork、类加载、ContentProvider 初始化的耗时，而这几段
- * 在低端机上恰恰占大头。
+ * v1.0.7 起从「只记两个总数」升级为「分段采集」：
+ * 以前弹窗只显示一个 60.4 秒，看不出卡在哪；现在每个阶段都记，
+ * 弹窗直接列出各段耗时，一眼定位。
  *
- * 只记录两个数字，不做任何分析：
- * - app：进程起点 → Application.onCreate 结束
- * - total：进程起点 → 首帧绘制前
+ * 【起点为什么仍然用 Process.getStartUptimeMillis()】
+ * 它才是「用户点图标」的真实时刻，能覆盖 zygote fork、类加载、ContentProvider。
+ * 但它在进程被保活时会虚老，所以额外记一个「从 App 入口到首帧」的可靠值，
+ * 两者都展示，避免误判（见 [StartupTrace.Report]）。
  *
- * 结果写进 SharedPreferences（apply 异步写，不阻塞启动），
- * 供下次启动时展示，方便在没有 adb 的情况下定位「启动慢」。
+ * 采集本身是纯内存数组赋值，零 IO，不阻塞启动。
  */
 object StartupTimer {
 
     private const val TAG = "YinjueStartup"
     private const val PREFS = "yinjue_startup"
     private const val KEY_LAST = "last_startup"
+    private const val KEY_TRACE = "last_trace"
 
-    private var processStart = 0L
-    private var appDone = 0L
+    /** 各阶段时间点，下标 = Stage.ordinal，值是绝对 uptime（毫秒） */
+    private val points = LongArray(Stage.values().size)
+
     private var reported = false
 
     /** 在 Application.onCreate 最开始调用 */
     fun markAppStart() {
-        processStart = runCatching { Process.getStartUptimeMillis() }.getOrDefault(0L)
-        if (processStart <= 0L) {
-            // 极少数 ROM 拿不到，退回当前时间（结果会偏小，但仍然可用）
-            processStart = SystemClock.uptimeMillis()
+        val start = runCatching { Process.getStartUptimeMillis() }.getOrDefault(0L)
+        points[Stage.PROCESS_START.ordinal] =
+            if (start > 0) start else SystemClock.uptimeMillis()
+        mark(Stage.APP_CREATE)
+    }
+
+    /** 在 attachBaseContext 调用（比 ContentProvider 更早） */
+    fun markAttachBase() {
+        mark(Stage.ATTACH_BASE)
+    }
+
+    /** 记录一个阶段点，纯内存赋值 */
+    fun mark(stage: Stage) {
+        if (stage.ordinal < points.size) {
+            points[stage.ordinal] = SystemClock.uptimeMillis()
         }
     }
 
-    /** 在 Application.onCreate 结束时调用 */
+    /** 在 Application.onCreate 结束时调用（兼容旧接口） */
     fun markAppDone() {
-        appDone = SystemClock.uptimeMillis()
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "Application.onCreate 耗时 ${appDone - processStart}ms")
+            Log.d(TAG, "App.onCreate 阶段打点完成")
         }
     }
 
     /**
      * 首帧绘制前调用，只生效一次。返回本次冷启动总耗时（毫秒）。
-     * 顺便把结果落盘，供下次启动时读取。
+     * 同时生成分段报告落盘，供下次启动在弹窗里展示。
      */
     fun markFirstFrame(context: Context): Long {
         if (reported) return -1
         reported = true
 
-        val total = SystemClock.uptimeMillis() - processStart
-        val app = if (appDone > 0) appDone - processStart else 0L
+        mark(Stage.FIRST_FRAME)
+        val report = StartupTrace.build(points, System.currentTimeMillis())
+        val total = report.fromProcessMs
 
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "首帧完成：冷启动 ${total}ms（Application 占 ${app}ms）")
+            Log.d(TAG, "首帧：进程起点 ${total}ms，App入口 ${report.fromAppMs}ms")
         }
 
         runCatching {
             context.applicationContext
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit()
-                .putString(KEY_LAST, "$total|$app|${System.currentTimeMillis()}")
+                .putString(KEY_LAST, "$total|${report.fromAppMs}|${System.currentTimeMillis()}")
+                .putString(KEY_TRACE, report.format())
                 .apply()
         }
         return total
     }
 
-    /** 上一次冷启动记录；没有则返回 null */
+    /** 上一次的分段报告文本；没有则返回 null */
+    fun lastTrace(context: Context): String? = runCatching {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_TRACE, null)
+    }.getOrNull()
+
+    /** 上一次冷启动记录；没有则返回 null（兼容旧接口） */
     fun lastStartup(context: Context): StartupRecord? = runCatching {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_LAST, null) ?: return null
@@ -84,6 +105,6 @@ object StartupTimer {
 
     data class StartupRecord(val totalMs: Long, val appMs: Long, val at: Long) {
         val totalSec: String
-            get() = String.format(java.util.Locale.CHINA, "%.1f", totalMs / 1000f)
+            get() = String.format(Locale.CHINA, "%.1f", totalMs / 1000f)
     }
 }

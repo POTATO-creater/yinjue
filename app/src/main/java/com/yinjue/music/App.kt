@@ -14,6 +14,7 @@ import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.update.UpdateManager
 import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.StartupTimer
+import com.yinjue.music.util.StartupTrace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,6 +61,8 @@ class App : Application() {
      * 所以把 handler 提前到这里装。
      */
     override fun attachBaseContext(base: Context?) {
+        // 最早的可打点位置，比 ContentProvider 还早
+        StartupTimer.markAttachBase()
         super.attachBaseContext(base)
         base?.let {
             CrashHandler.install(it)
@@ -78,11 +81,17 @@ class App : Application() {
         instance = this
 
         // 每一步都独立兜底。初始化失败 = 该功能不可用，绝不连累启动。
+        // 每个组件后打一个点，release 包首帧弹窗会列出各段耗时，定位卡在哪。
         step("PlayerHolder") { PlayerHolder.init(this) }
+        StartupTimer.mark(StartupTrace.Stage.STEP_PLAYER)
         step("SongStore") { SongStore.init(this) }
+        StartupTimer.mark(StartupTrace.Stage.STEP_SONG)
         step("FileStore") { FileStore.init(this) }
+        StartupTimer.mark(StartupTrace.Stage.STEP_FILE)
         step("DownloadEngine") { DownloadEngine.init(this) }
+        StartupTimer.mark(StartupTrace.Stage.STEP_DOWNLOAD)
         step("UpdateManager") { UpdateManager.init(this) }
+        StartupTimer.mark(StartupTrace.Stage.STEP_UPDATE)
 
         // 自愈：连续两次启动都崩过，就判定本地元数据坏了，清掉再试。
         // 放后台线程，因为要碰外部存储目录。（音乐文件不动）
