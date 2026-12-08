@@ -33,6 +33,7 @@ import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.search.SearchFragment
 import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.StartupTimer
+import com.yinjue.music.util.StartupTrace
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -62,7 +63,9 @@ class MainActivity : AppCompatActivity() {
         setTheme(R.style.Theme_YinJue)
 
         CrashHandler.markStage("MainActivity.super.onCreate")
+        StartupTimer.mark(StartupTrace.Stage.ACTIVITY_START)
         super.onCreate(savedInstanceState)
+        StartupTimer.mark(StartupTrace.Stage.ACTIVITY_SUPER)
 
         // 幂等：只保存 context，不会在这里连播放服务
         CrashHandler.markStage("MainActivity 初始化播放器")
@@ -71,16 +74,19 @@ class MainActivity : AppCompatActivity() {
         CrashHandler.markStage("MainActivity inflate 布局")
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        StartupTimer.mark(StartupTrace.Stage.ACTIVITY_INFLATE)
 
         CrashHandler.markStage("MainActivity 装配界面")
         setupBottomNav()
         setupMiniPlayer()
         observePlayer()
+        StartupTimer.mark(StartupTrace.Stage.ACTIVITY_SETUP)
 
         val startTab = savedInstanceState?.getInt(KEY_TAB, TAB_SEARCH)
             ?: intent.getIntExtra(EXTRA_OPEN_TAB, TAB_SEARCH)
         CrashHandler.markStage("MainActivity 首屏 Fragment")
         switchTab(startTab)
+        StartupTimer.mark(StartupTrace.Stage.ACTIVITY_FRAGMENT)
 
         askNotificationPermission()
         recordFirstFrame()
@@ -130,17 +136,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * 冷启动超过 3.5 秒才提示。
-     * 阈值定得高是有意的：正常启动应该 1 秒内完成，能触发这个弹窗就说明确实有问题，
-     * 此时用户可以直接截图给我，不必连电脑抓 logcat。
+     * 冷启动超过 3.5 秒才提示，并展示分段耗时。
+     *
+     * v1.0.7：以前只显示「启动慢 60.4 秒」，看不出卡在哪，等于没诊断。
+     * 现在 StartupTimer 落盘了每段耗时，这里优先显示分段报告；
+     * 万一读不到（老数据/异常），退回旧的单数提示，保证不白弹。
+     *
+     * 用户可以直接截图给我，不必连电脑抓 logcat。
      */
     private fun showSlowStartupIfAny(totalMs: Long) {
         if (totalMs < SLOW_START_MS) return
-        val sec = String.format(Locale.CHINA, "%.1f", totalMs / 1000f)
+        val trace = runCatching { StartupTimer.lastTrace(this) }.getOrNull()
+        val body = trace?.takeIf { it.isNotBlank() }
+            ?: getString(R.string.startup_slow_body, String.format(Locale.CHINA, "%.1f", totalMs / 1000f))
 
         showTextDialog(
             title = getString(R.string.startup_slow_title),
-            body = getString(R.string.startup_slow_body, sec)
+            body = body
         )
     }
 
