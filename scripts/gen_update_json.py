@@ -71,10 +71,19 @@ def main() -> None:
     if not repository:
         raise SystemExit("缺少 GITHUB_REPOSITORY 环境变量")
 
+    # GitHub Release 在国内经常连不上，套一层 gh-proxy 加速。
+    # 格式就是把完整的 GitHub 直链拼在代理地址后面：
+    #   https://v4.gh-proxy.org/https://github.com/.../releases/download/.../x.apk
+    # 前缀写成可配置的环境变量，以后换代理（或改回直链）不用动代码：
+    #   MIRROR_PREFIX=""  → 清单里就是原始 GitHub 直链
+    mirror = os.environ.get("MIRROR_PREFIX", "https://v4.gh-proxy.org/").strip()
+    github_url = f"https://github.com/{repository}/releases/download/{tag}/{apk.name}"
+    download_url = f"{mirror}{github_url}" if mirror else github_url
+
     info = {
         "versionCode": int(code_match.group(1)),
         "versionName": tag[1:],
-        "url": f"https://github.com/{repository}/releases/download/{tag}/{apk.name}",
+        "url": download_url,
         "size": apk.stat().st_size,
         "changelog": build_changelog(tag),
         "force": False,
