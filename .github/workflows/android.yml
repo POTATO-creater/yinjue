@@ -118,6 +118,10 @@ jobs:
       # 注意顺序：先切到 main 再生成文件，否则 git checkout 会被工作区改动挡住。
       - name: 生成 update.json 并推送到 main
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          # APK 下载走国内加速代理（GitHub Release 直链在国内经常连不上）。
+          # 换代理只改这里；想用原始直链就设成空字符串。
+          MIRROR_PREFIX: "https://v4.gh-proxy.org/"
         run: |
           set -e
           git config user.name "github-actions[bot]"
