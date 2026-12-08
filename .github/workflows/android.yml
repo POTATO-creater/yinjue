@@ -1,0 +1,141 @@
+name: Android CI
+
+# 触发条件：
+# 1. 推送到 main/master —— 跑测试 + 构建
+# 2. 打 v* 标签（如 v1.0.0）—— 额外产出签名包并创建 Release
+# 3. Pull Request —— 只跑测试与 lint，不碰密钥
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          # 生成更新说明要比较两个 tag 之间的提交，浅克隆拿不到历史
+          fetch-depth: 0
+
+      - name: 还原二进制资源
+        run: python3 scripts/restore_binary.py
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 安装 Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      # ---------- 质量卡点 ----------
+
+      - name: 单元测试
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Lint 检查
+        run: gradle :app:lintDebug --no-daemon
+
+      - name: 上传测试与 lint 报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+
+      # ---------- 签名 ----------
+      #
+      # 这里用的是 Android 自带的「标准 debug 密钥」，它的公钥指纹是公开的
+      # （SHA1 0A:3D:9D:...:F7:10），任何人本地生成的都一样，所以不存在泄密问题。
+      # 放在仓库里是为了让 CI 打的包和本机打的包签名完全一致 —— 签名不一致就
+      # 没法覆盖安装，用户更新时会提示「应用未安装」。
+      # 正式上商店时必须换成自己生成的正式密钥，并移到 Secrets 里。
+
+      - name: 还原签名密钥
+        if: github.event_name != 'pull_request'
+        run: |
+          base64 -d keystore/debug.keystore.b64 > "$RUNNER_TEMP/release.jks"
+          echo "签名密钥已还原（Android 标准 debug 密钥）"
+
+      - name: 构建 Release（APK + AAB）
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: |
+          gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
+
+      - name: 上传产物
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
+
+      # ---------- 打标签时自动发版 ----------
+
+      - name: 按版本号重命名 APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp app/build/outputs/apk/release/app-release.apk \
+             "app/build/outputs/apk/release/yinjue-${VERSION}.apk"
+
+      - name: 创建 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          # 只传带版本号的那一个，别把 app-release.apk 也传上去造成重复
+          files: |
+            app/build/outputs/apk/release/yinjue-*.apk
+            app/build/outputs/bundle/release/*.aab
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+
+      # 清单必须落在 main 分支的 docs/ 下，Pages 才会自动重新部署。
+      # 注意顺序：先切到 main 再生成文件，否则 git checkout 会被工作区改动挡住。
+      - name: 生成 update.json 并推送到 main
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 scripts/gen_update_json.py \
+            "app/build/outputs/apk/release/yinjue-${VERSION}.apk"
+
+          git add docs/update.json
+          if git diff --cached --quiet; then
+            echo "update.json 没有变化，跳过提交"
+          else
+            git commit -m "chore: 更新清单到 ${GITHUB_REF_NAME}"
+            git push origin main
+          fi

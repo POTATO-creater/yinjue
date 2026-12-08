@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    冷启动时系统先画这张图（windowBackground），再等 Activity 完成首帧。
+    真实耗时没变，但用户看到的是「一个安静的深色启动页」，
+    而不是「一块黑屏，不知道是不是卡死了」。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/bg" />
+
+    <!-- 复用自适应图标的前景层，96dp 居中，和桌面图标视觉一致 -->
+    <item
+        android:width="96dp"
+        android:height="96dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

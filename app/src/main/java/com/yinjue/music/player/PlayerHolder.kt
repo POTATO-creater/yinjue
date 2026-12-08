@@ -1,0 +1,209 @@
+package com.yinjue.music.player
+
+import android.content.ComponentName
+import android.content.Context
+import android.net.Uri
+import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.yinjue.music.data.local.SongStore
+import com.yinjue.music.data.model.Song
+import com.yinjue.music.data.repo.MusicRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * 全局播放控制。
+ *
+ * 界面只跟这里交互（播放队列、当前歌、进度），
+ * 它内部通过 MediaController 连到 PlaybackService。
+ * 这样「列表页点歌」「迷你条」「播放页」三处共享同一个播放状态。
+ */
+object PlayerHolder {
+
+    private var appContext: Context? = null
+    private var controller: MediaController? = null
+
+    /** 控制器还没连上时，先把播放请求记下来，连上后补播 */
+    private var pendingQueue: List<Song>? = null
+    private var pendingIndex: Int = 0
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var ticker: Job? = null
+
+    private val _queue = MutableStateFlow<List<Song>>(emptyList())
+    val queue: StateFlow<List<Song>> = _queue
+
+    private val _current = MutableStateFlow<Song?>(null)
+    val current: StateFlow<Song?> = _current
+
+    private val _isPlaying = MutableStateFlow(false)
+    val isPlaying: StateFlow<Boolean> = _isPlaying
+
+    private val _position = MutableStateFlow(0L)
+    val position: StateFlow<Long> = _position
+
+    private val _duration = MutableStateFlow(0L)
+    val duration: StateFlow<Long> = _duration
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+        // 故意不在这里 connect()：
+        // Application.onCreate 期间去 bind MediaSessionService，会让冷启动多起一个服务和
+        // 一个 ExoPlayer 实例；万一服务初始化失败，整个 App 就变成「点开就闪退」。
+        // 改成懒连接，等用户真正播放时再连（见 ensureConnected）。
+    }
+
+    /** 没连上就补一次连接 */
+    private fun ensureConnected() {
+        if (controller == null) connect()
+    }
+
+    private fun connect() {
+        val ctx = appContext ?: return
+        if (controller != null) return
+
+        val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))
+        val future = MediaController.Builder(ctx, token).buildAsync()
+
+        future.addListener({
+            val c = runCatching { future.get() }.getOrNull() ?: return@addListener
+            controller = c
+            c.addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    _isPlaying.value = isPlaying
+                    if (isPlaying) startTicker() else stopTicker()
+                }
+
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    syncCurrent()
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    _duration.value = (controller?.duration ?: 0L).coerceAtLeast(0L)
+                }
+            })
+            syncCurrent()
+            // 连上之后补播之前点的歌
+            pendingQueue?.let { q ->
+                pendingQueue = null
+                playQueue(q, pendingIndex)
+            }
+        }, ContextCompat.getMainExecutor(ctx))
+    }
+
+    // ---------------- 播放控制 ----------------
+
+    /** 播放一个列表，从 startIndex 开始 */
+    fun playQueue(songs: List<Song>, startIndex: Int) {
+        if (songs.isEmpty()) return
+        val c = controller ?: run {
+            // 控制器还在连接中，先记下请求
+            pendingQueue = songs
+            pendingIndex = startIndex
+            connect()
+            return
+        }
+
+        _queue.value = songs
+        val items = songs.map { song -> song.toMediaItem() }
+        val index = startIndex.coerceIn(0, items.lastIndex)
+
+        c.setMediaItems(items, index, 0L)
+        c.prepare()
+        c.play()
+
+        _current.value = songs.getOrNull(index)
+        SongStore.addRecent(songs[index])
+    }
+
+    fun toggle() {
+        val c = controller ?: run {
+            ensureConnected()
+            return
+        }
+        if (c.isPlaying) c.pause() else c.play()
+    }
+
+    fun next() {
+        val c = controller ?: run {
+            ensureConnected()
+            return
+        }
+        c.seekToNextMediaItem()
+    }
+
+    fun previous() {
+        val c = controller ?: run {
+            ensureConnected()
+            return
+        }
+        // 播过 3 秒就回到开头，否则切上一首（和主流播放器一致）
+        if (c.currentPosition > 3000) c.seekTo(0)
+        else c.seekToPreviousMediaItem()
+    }
+
+    fun seekTo(ms: Long) {
+        controller?.seekTo(ms.coerceAtLeast(0L))
+    }
+
+    fun stop() {
+        controller?.stop()
+        _isPlaying.value = false
+    }
+
+    // ---------------- 内部 ----------------
+
+    private fun Song.toMediaItem(): MediaItem {
+        val metadata = MediaMetadata.Builder()
+            .setTitle(displayTitle)
+            .setArtist(displayAuthor)
+            .apply {
+                if (pic.isNotBlank()) setArtworkUri(Uri.parse(pic))
+            }
+            .build()
+
+        return MediaItem.Builder()
+            .setUri(MusicRepository.playUrl(this))
+            .setMediaId(key)
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
+    private fun syncCurrent() {
+        val c = controller ?: return
+        val idx = c.currentMediaItemIndex
+        val q = _queue.value
+        _current.value = q.getOrNull(idx) ?: _current.value
+        _duration.value = c.duration.coerceAtLeast(0L)
+        _isPlaying.value = c.isPlaying
+    }
+
+    private fun startTicker() {
+        if (ticker?.isActive == true) return
+        ticker = scope.launch {
+            while (isActive) {
+                controller?.let {
+                    _position.value = it.currentPosition.coerceAtLeast(0L)
+                    _duration.value = it.duration.coerceAtLeast(0L)
+                }
+                delay(500)
+            }
+        }
+    }
+
+    private fun stopTicker() {
+        ticker?.cancel()
+        ticker = null
+    }
+}

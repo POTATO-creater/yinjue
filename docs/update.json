@@ -1,0 +1,9 @@
+{
+  "versionCode": 6,
+  "versionName": "1.0.5",
+  "url": "https://example.com/yinjue-1.0.5.apk",
+  "size": 3741751,
+  "changelog": "修复启动闪退\n新增「我的」页与应用内更新\n本地库扫描更快",
+  "force": false,
+  "minVersionCode": 0
+}

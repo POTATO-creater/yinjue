@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <!-- 24 单位画布居中放进 36 单位视口，留出安全边距 -->
+    <group android:translateX="6" android:translateY="6">
+        <path
+            android:pathData="M9 18V6l10-2v12"
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#FFF0EAE4"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M4.1,18 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z"
+            android:fillColor="#FFF0EAE4" />
+        <path
+            android:pathData="M14.1,16 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z"
+            android:fillColor="#FFF0EAE4" />
+    </group>
+</vector>

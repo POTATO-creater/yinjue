@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_14">14dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+
+    <dimen name="cover_small">44dp</dimen>
+    <dimen name="cover_row">41dp</dimen>
+    <dimen name="cover_big">240dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+
+    <dimen name="radius_card">14dp</dimen>
+    <dimen name="radius_cover">9dp</dimen>
+    <dimen name="radius_search">12dp</dimen>
+</resources>

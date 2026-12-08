@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    FileProvider 的可共享目录白名单。
+    只开一个 update 子目录，里面放下载好的 APK；
+    别把 filesDir 整个开出去，那是把 App 私有数据暴露给第三方应用。
+-->
+<paths>
+    <files-path
+        name="update"
+        path="update/" />
+</paths>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        接口本身是 HTTPS，但 302 跳转后的音频 CDN 地址可能有个别 http 镜像，
+        所以这里放开明文流量。若要更严格，可改成只对具体域名开白名单。
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

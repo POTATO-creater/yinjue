@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mini_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surface"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <!-- 顶部一条极细的进度线 -->
+    <ProgressBar
+        android:id="@+id/mini_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressTint="@color/red"
+        android:progressBackgroundTint="@color/surface2" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
+
+        <ImageView
+            android:id="@+id/mini_cover"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_cover"
+            android:contentDescription="@string/now_playing"
+            android:padding="10dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_music"
+            android:tint="@color/text_dim" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/mini_title"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/unknown_song"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/mini_artist"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/unknown_artist" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/mini_toggle"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_play"
+            android:padding="10dp"
+            android:src="@drawable/ic_play"
+            android:tint="@color/text_primary" />
+
+        <ImageButton
+            android:id="@+id/mini_next"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_play"
+            android:padding="10dp"
+            android:src="@drawable/ic_more"
+            android:tint="@color/text_dim" />
+    </LinearLayout>
+</LinearLayout>

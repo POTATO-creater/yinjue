@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">音掘</string>
+
+    <!-- 通知渠道 -->
+    <string name="channel_playback">播放控制</string>
+    <string name="channel_download">下载进度</string>
+
+    <!-- 底部导航 -->
+    <string name="tab_search">发现</string>
+    <string name="tab_download">下载</string>
+    <string name="tab_library">本地</string>
+    <string name="tab_mine">我的</string>
+
+    <!-- 我的 -->
+    <string name="mine_title">我的</string>
+    <string name="mine_footer">音掘只做两件事：把歌和歌词下载到手机里，并且随时能听见。\n所有文件都存在 App 自己的目录，卸载即清理，不会乱塞你的相册。</string>
+    <string name="update_source_title">更新源</string>
+    <string name="update_source_none">未配置，点这里填写</string>
+    <string name="update_source_hint">https://…/update.json</string>
+    <string name="update_source_tip">填一个能直接打开的 update.json 地址。\n留空表示用编译时写入的默认值。</string>
+    <string name="update_source_invalid">地址要以 http 开头</string>
+    <string name="update_source_saved">已保存</string>
+    <string name="action_save">保存</string>
+
+    <!-- 应用内更新 -->
+    <string name="update_title">检查更新</string>
+    <string name="update_clean_title">清理更新缓存</string>
+    <string name="update_clean_none">没有占空间的安装包</string>
+    <string name="update_clean_done">已清理</string>
+
+    <string name="update_current_version">v%1$s · build %2$d</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_latest">已是最新版本</string>
+    <string name="update_found">发现 v%1$s · %2$s</string>
+    <string name="update_downloading">下载中 %1$d%% · %2$s / %3$s</string>
+    <string name="update_ready">下载完成，点这里安装</string>
+
+    <string name="update_action_check">检查</string>
+    <string name="update_action_again">再查一次</string>
+    <string name="update_action_retry">重试</string>
+    <string name="update_action_download">下载</string>
+    <string name="update_action_cancel">取消</string>
+    <string name="update_action_install">安装</string>
+
+    <string name="update_not_configured">还没配置更新地址。点下面的「更新源」填一个 update.json 的链接就行</string>
+    <string name="update_check_failed">检查失败，看看网络再试</string>
+    <string name="update_bad_manifest">更新信息不完整，稍后再试</string>
+    <string name="update_download_failed">下载失败，换个网络再试</string>
+    <string name="update_size_mismatch">安装包大小不对，已删掉，请重试</string>
+
+    <string name="update_dialog_title">发现新版本 v%1$s</string>
+    <string name="update_dialog_body">%1$s\n\n安装包 %2$s，下载后由系统安装器完成安装。</string>
+    <string name="update_dialog_download">更新</string>
+    <string name="update_dialog_later">稍后</string>
+
+    <string name="update_need_permission_title">还差一步</string>
+    <string name="update_need_permission_body">系统要求先允许「安装未知应用」，才能装音掘自己下载的安装包。\n\n进去把它打开，然后回来再点一次安装。</string>
+    <string name="update_go_settings">去开启</string>
+    <string name="update_install_failed">没能调起安装器，去系统设置里允许一次即可</string>
+
+    <!-- 搜索页 -->
+    <string name="hint_search">搜索歌曲、歌手</string>
+    <string name="search_empty">输入歌名或歌手开始搜索</string>
+    <string name="search_no_result">没有找到相关歌曲，换个关键词试试</string>
+    <string name="search_failed">网络好像不太顺，稍后再试</string>
+    <string name="server_netease">网易云</string>
+    <string name="server_kugou">酷狗</string>
+
+    <!-- 下载页 -->
+    <string name="download_title">下载管理</string>
+    <string name="download_tab_ing">下载中</string>
+    <string name="download_tab_done">已完成</string>
+    <string name="download_tab_failed">失败</string>
+    <string name="download_empty">还没有下载任务</string>
+    <string name="action_pause_all">全部暂停</string>
+    <string name="action_resume_all">全部开始</string>
+    <string name="action_clear_done">清空已完成</string>
+    <string name="state_queued">排队中</string>
+    <string name="state_paused">已暂停</string>
+    <string name="state_failed">下载失败</string>
+    <string name="state_waiting">等待</string>
+
+    <!-- 本地页 -->
+    <string name="library_title">本地音乐</string>
+    <string name="library_tab_songs">歌曲</string>
+    <string name="library_tab_lyrics">歌词</string>
+    <string name="library_empty">还没有下载的歌，去「发现」找找吧</string>
+    <string name="library_selected">已选 %1$d 项</string>
+    <string name="action_delete">删除</string>
+    <string name="action_cancel">取消</string>
+    <string name="delete_confirm">确定删除选中的 %1$d 首歌？文件会一起删掉。</string>
+    <string name="deleted_toast">已删除 %1$d 首</string>
+
+    <!-- 播放页 -->
+    <string name="now_playing">正在播放</string>
+    <string name="no_lyric">暂无歌词</string>
+    <string name="favorited">已收藏</string>
+    <string name="unfavorited">已取消收藏</string>
+
+    <!-- 通用 -->
+    <string name="unknown_song">未知歌曲</string>
+    <string name="unknown_artist">未知歌手</string>
+    <string name="added_to_queue">已加入下载</string>
+    <string name="already_downloaded">这首已经下过了</string>
+    <string name="downloaded">已下载</string>
+    <string name="action_play">播放</string>
+    <string name="action_download">下载</string>
+    <string name="tag_sq">SQ</string>
+    <string name="tag_hq">HQ</string>
+    <string name="lrc_ready">LRC</string>
+    <string name="lrc_missing">无歌词</string>
+    <string name="storage_summary">已下载 %1$d 首</string>
+    <string name="storage_usage">%1$s / %2$s</string>
+    <string name="legend_music">音乐 %1$s</string>
+    <string name="legend_lyric">歌词 %1$s</string>
+    <string name="total_count">共 %1$d 首 · %2$s</string>
+
+    <!-- 崩溃自检 -->
+    <string name="crash_title">上次启动出错了</string>
+    <string name="crash_copy">复制</string>
+    <string name="crash_close">关闭</string>
+    <string name="crash_copied">已复制，发给我就能定位</string>
+
+    <!-- 自愈：连续崩溃后清理了本地元数据 -->
+    <string name="heal_title">已自动修复</string>
+    <string name="heal_body">上次打开时连续出错，已经把 %1$s 重置了一遍。\n\n下载的音乐和歌词都还在，没有删除。\n如果这次还是打不开，把这个提示截图发我。</string>
+
+    <!-- 启动耗时自检（超过 3.5 秒才出现） -->
+    <string name="startup_slow_title">启动有点慢</string>
+    <string name="startup_slow_body">本次冷启动用了 %1$s 秒。\n\n如果每次打开都这么慢，把这张截图发我。\n如果只是刚装完的第一次慢，属于正常：系统要先把代码编译成本地机器码，之后会快。</string>
+</resources>
