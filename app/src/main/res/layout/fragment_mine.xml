@@ -4,7 +4,7 @@
     这里只放「跟账号/App 本身有关」的东西：版本、更新、缓存、更新源。
     音乐相关的操作都在另外三个 Tab 里，不混在一起。
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
@@ -46,7 +46,7 @@
                 android:contentDescription="@string/app_name"
                 android:padding="12dp"
                 android:src="@drawable/ic_music"
-                android:tint="@color/red" />
+                app:tint="@color/red" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -97,7 +97,7 @@
                 android:layout_height="19dp"
                 android:contentDescription="@string/update_title"
                 android:src="@drawable/ic_update"
-                android:tint="@color/text_secondary" />
+                app:tint="@color/text_secondary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -166,7 +166,7 @@
                 android:layout_height="19dp"
                 android:contentDescription="@string/update_clean_title"
                 android:src="@drawable/ic_clean"
-                android:tint="@color/text_secondary" />
+                app:tint="@color/text_secondary" />
 
             <LinearLayout
                 android:layout_width="0dp"

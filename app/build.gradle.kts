@@ -104,6 +104,17 @@ android {
             )
         }
     }
+
+    lint {
+        // MissingClass： androidx.startup.InitializationProvider 由 material 的
+        // 传递依赖在 R8 阶段提供，lint 的 debug 类路径看不到它，属于误报。
+        // 保留那个 provider 声明是有意的 —— 它用来移除 emoji2 初始化器，省启动时间。
+        disable += setOf("MissingClass")
+        // 这两条是真问题，不能 disable，已修：
+        //   MissingPermission  → DownloadService 通知前检查了 POST_NOTIFICATIONS
+        //   UseAppTint         → 所有布局的 android:tint 改成了 app:tint
+        abortOnError = true
+    }
 }
 
 dependencies {

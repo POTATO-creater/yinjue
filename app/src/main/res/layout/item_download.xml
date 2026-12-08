@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -21,7 +21,7 @@
             android:layout_gravity="center"
             android:contentDescription="@string/action_play"
             android:src="@drawable/ic_music"
-            android:tint="@color/text_dim" />
+            app:tint="@color/text_dim" />
 
         <ImageView
             android:id="@+id/iv_cover"
@@ -103,6 +103,6 @@
         android:contentDescription="@string/action_pause_all"
         android:padding="10dp"
         android:src="@drawable/ic_pause"
-        android:tint="@color/text_secondary" />
+        app:tint="@color/text_secondary" />
 
 </LinearLayout>

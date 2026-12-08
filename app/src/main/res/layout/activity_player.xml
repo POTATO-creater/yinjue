@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
@@ -24,7 +24,7 @@
             android:contentDescription="@string/action_cancel"
             android:padding="11dp"
             android:src="@drawable/ic_back"
-            android:tint="@color/text_primary" />
+            app:tint="@color/text_primary" />
 
         <TextView
             android:layout_width="0dp"
@@ -43,7 +43,7 @@
             android:contentDescription="@string/action_play"
             android:padding="11dp"
             android:src="@drawable/ic_heart"
-            android:tint="@color/text_secondary" />
+            app:tint="@color/text_secondary" />
     </LinearLayout>
 
     <!-- 封面 -->
@@ -65,7 +65,7 @@
             android:padding="28dp"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_music"
-            android:tint="@color/text_dim" />
+            app:tint="@color/text_dim" />
     </FrameLayout>
 
     <!-- 歌名 / 歌手 -->
@@ -180,7 +180,7 @@
             android:contentDescription="@string/action_play"
             android:padding="14dp"
             android:src="@drawable/ic_back"
-            android:tint="@color/text_primary" />
+            app:tint="@color/text_primary" />
 
         <Space
             android:layout_width="0dp"
@@ -200,7 +200,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/action_play"
                 android:src="@drawable/ic_play"
-                android:tint="@color/white" />
+                app:tint="@color/white" />
         </FrameLayout>
 
         <Space
@@ -216,7 +216,7 @@
             android:contentDescription="@string/action_play"
             android:padding="14dp"
             android:src="@drawable/ic_next"
-            android:tint="@color/text_primary" />
+            app:tint="@color/text_primary" />
     </LinearLayout>
 
 </LinearLayout>

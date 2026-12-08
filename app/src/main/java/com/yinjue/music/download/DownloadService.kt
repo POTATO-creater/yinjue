@@ -68,9 +68,18 @@ class DownloadService : Service() {
                     return@collectLatest
                 }
                 val notif = buildNotification(tasks)
-                runCatching {
-                    NotificationManagerCompat.from(this@DownloadService)
-                        .notify(NOTI_ID, notif)
+                // Android 13+ 通知权限由用户决定，没给就别调 notify：
+                // lint 会拦，真机上没权限时调用也会抛 SecurityException。
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                    ContextCompat.checkSelfPermission(
+                        this@DownloadService,
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    runCatching {
+                        NotificationManagerCompat.from(this@DownloadService)
+                            .notify(NOTI_ID, notif)
+                    }
                 }
             }
         }
