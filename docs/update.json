@@ -1,9 +1,9 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
-  "url": "https://example.com/yinjue-1.0.5.apk",
-  "size": 3741751,
-  "changelog": "修复启动闪退\n新增「我的」页与应用内更新\n本地库扫描更快",
+  "versionCode": 7,
+  "versionName": "1.0.6",
+  "url": "https://github.com/POTATO-creater/yinjue/releases/download/v1.0.6/yinjue-1.0.6.apk",
+  "size": 3742163,
+  "changelog": "- fix: 修复 lint 错误（tint/通知权限/provider 误报）\n- 修复 CI：移除已不存在的还原二进制步骤\n- 音掘 v1.0.5：含自动发版 CI 与更新通道",
   "force": false,
   "minVersionCode": 0
 }
