@@ -1,9 +1,9 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0.8",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.8/yinjue-1.0.8.apk",
-  "size": 3747123,
-  "changelog": "- fix: 修复启动分段0相减假60秒，未打点段显示未打上，弹窗读本次报告\n- fix: 启动慢改为分段打点定位，弹窗显示各段耗时\n- docs: 补充 gh-proxy 下载镜像说明",
+  "versionCode": 10,
+  "versionName": "1.0.9",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.9/yinjue-1.0.9.apk",
+  "size": 3756979,
+  "changelog": "- feat: 新增推荐音乐与播客电台两个Tab，接入NeteaseCloudMusicApiEnhanced",
   "force": false,
   "minVersionCode": 0
 }
