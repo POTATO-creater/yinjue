@@ -79,10 +79,12 @@ object StartupTimer {
         mark(Stage.FIRST_FRAME)
         val report = StartupTrace.build(points, System.currentTimeMillis())
         currentReport = report
-        val total = report.fromProcessMs
+        // v1.0.10：改用本次真实耗时（App入口→首帧）作返回值与弹窗触发依据。
+        // 进程保活时 fromProcessMs 会虚高到几十秒，绝不能拿它判断「慢不慢」。
+        val total = report.fromAppMs
 
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "首帧：进程起点 ${total}ms，App入口 ${report.fromAppMs}ms")
+            Log.d(TAG, "首帧：本次(App入口) ${total}ms")
         }
 
         runCatching {

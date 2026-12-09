@@ -148,9 +148,9 @@ class MainActivity : AppCompatActivity() {
      */
     private fun showSlowStartupIfAny(totalMs: Long) {
         if (totalMs < SLOW_START_MS) return
-        // 优先用「本次」报告（currentReport），其次才是落盘的旧报告，最后退回单数
+        // v1.0.10：只读「本次」报告，不再读落盘的旧报告——
+        // 旧版曾把「进程起点算起 60 秒」写进落盘文本，读回来会再次误导。
         val trace = runCatching { StartupTimer.currentReport()?.format() }.getOrNull()
-            ?: runCatching { StartupTimer.lastTrace(this) }.getOrNull()
         val body = trace?.takeIf { it.isNotBlank() }
             ?: getString(R.string.startup_slow_body, String.format(Locale.CHINA, "%.1f", totalMs / 1000f))
 

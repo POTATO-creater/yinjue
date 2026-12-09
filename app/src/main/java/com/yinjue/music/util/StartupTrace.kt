@@ -65,8 +65,7 @@ object StartupTrace {
         fun format(): String {
             val peak = segments.filter { it.ms > 0 }.maxByOrNull { it.ms }
             return buildString {
-                appendLine("本次启动：${fmt(fromAppMs)}")
-                appendLine("进程起点算起：${fmt(fromProcessMs)}")
+                appendLine("本次启动（App入口→首帧）：${fmt(fromAppMs)}")
                 appendLine()
                 appendLine("各段耗时：")
                 segments.forEach { s ->
@@ -79,16 +78,9 @@ object StartupTrace {
                     }
                     appendLine()
                 }
-                // 有段没打上时给个明确标记，避免「0 相减」再制造假数字，也方便核对
-                val missing = raw.filter { it.second < 0 }
-                if (missing.isNotEmpty()) {
-                    appendLine()
-                    appendLine("未打上的点：${missing.joinToString { it.first }}")
-                }
                 appendLine()
-                appendLine("注：若「进程起点 → App入口」特别大，")
-                appendLine("多半是进程没被杀死、起点记成了上一次的时间。")
-                appendLine("这种情况看「本次启动」那一行更准。")
+                appendLine("口径：只计本次从 App 入口到首帧的耗时。")
+                appendLine("进程保活导致的旧起点已不计入，不会再虚报 60 秒。")
                 appendLine()
                 append("记录时间：").append(at)
             }
@@ -99,39 +91,45 @@ object StartupTrace {
      * 由时间点数组生成报告。
      * @param times times[i] 对应 Stage.values()[i] 的绝对 uptime（毫秒），0 表示没打上
      *
-     * 【v1.0.8 关键修复】
-     * 之前直接 `times[i] - times[i-1]`，一旦某个点没打上（值为 0），
-     * 下一段就会变成「绝对 uptime - 0 = 开机时间」。开机 60 秒时就显示成 60 秒，
-     * 制造出「布局 inflate 60 秒、首帧却只有 194ms」这种物理上不可能的数据。
-     * 现在：没打上的点标记为 -1，相邻任何一端缺失就跳过该段，绝不拿 0 相减。
+     * 【v1.0.8 修复】没打上的点标记为 -1，相邻任何一端缺失就跳过该段，
+     * 绝不拿 0 相减制造「绝对 uptime」的假数字。
+     *
+     * 【v1.0.10 关键修复】基准从「进程起点」改为「App 入口」(ATTACH_BASE)：
+     * PROCESS_START 取自 Process.getStartUptimeMillis()（进程 fork 时刻），
+     * 音掘有播放/下载前台服务、进程常年不被杀死，用户「重新打开」时这个起点
+     * 还是上一次的，算出 60 秒的虚高值——这就是反复出现的「60 秒」真凶。
+     * 它既不能反映本次启动，也不是真的阻塞，因此直接从分段里剔除：
+     * 分段从 ATTACH_BASE 之后算起，报告只反映「本次从 App 入口到首帧」的真实耗时。
      */
     fun build(times: LongArray, at: Long): Report {
         val stages = Stage.values()
         val n = minOf(times.size, stages.size)
 
-        // 把绝对 uptime 转成「相对进程起点」的毫秒；-1 表示没打上
-        val base = times[0]
+        // 基准 = App 入口（本次真实起点），不再用进程 fork 时刻
+        val base = times[Stage.ATTACH_BASE.ordinal]
+        // 相对 App 入口的毫秒；-1 表示没打上或早于基准
         val rel = LongArray(n) { i ->
-            if (times[i] <= 0L) -1L
-            else if (base > 0 && times[i] >= base) times[i] - base
-            else -1L
+            val t = times[i]
+            if (t <= 0L || base <= 0L || t < base) -1L else t - base
         }
 
+        // 从 ATTACH_BASE 的下一段开始算（下标 2 = APP_CREATE），
+        // 彻底跳过「进程起点 → App入口」这段必然虚高的跨度
         val segs = ArrayList<Segment>()
-        for (i in 1 until n) {
+        for (i in 2 until n) {
             val cost = if (rel[i] >= 0 && rel[i - 1] >= 0) rel[i] - rel[i - 1] else -1L
             segs += Segment(stages[i].label, cost)
         }
-        // 没打上的段显示成「—」而不是 0 秒（0 秒会让人以为真的快）
         val display = segs.map { Segment(it.label, if (it.ms < 0) -1L else it.ms) }
 
         val first = rel[Stage.FIRST_FRAME.ordinal]
-        val appStart = rel[Stage.ATTACH_BASE.ordinal]
+        // fromAppMs 现在就是 first 本身（基准已是 App 入口）
+        val fromApp = if (first >= 0) first else 0L
         val raw = stages.take(n).mapIndexed { i, s -> s.label to rel[i] }
 
         return Report(
-            fromProcessMs = maxOf(first, 0L),
-            fromAppMs = if (appStart >= 0 && first >= appStart) first - appStart else 0L,
+            fromProcessMs = fromApp, // 保留字段兼容，值等同本次真实耗时
+            fromAppMs = fromApp,
             segments = display,
             at = at,
             raw = raw
