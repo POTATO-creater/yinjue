@@ -34,6 +34,13 @@ object StartupTimer {
 
     private var reported = false
 
+    /** 本次生成的报告，弹窗直接读它，避免读到上次遗留的旧数据 */
+    @Volatile
+    private var currentReport: StartupTrace.Report? = null
+
+    /** 本次启动的分段报告；首帧之前为 null */
+    fun currentReport(): StartupTrace.Report? = currentReport
+
     /** 在 Application.onCreate 最开始调用 */
     fun markAppStart() {
         val start = runCatching { Process.getStartUptimeMillis() }.getOrDefault(0L)
@@ -71,6 +78,7 @@ object StartupTimer {
 
         mark(Stage.FIRST_FRAME)
         val report = StartupTrace.build(points, System.currentTimeMillis())
+        currentReport = report
         val total = report.fromProcessMs
 
         if (BuildConfig.DEBUG) {

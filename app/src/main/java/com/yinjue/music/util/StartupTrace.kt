@@ -57,7 +57,9 @@ object StartupTrace {
         val fromProcessMs: Long,
         val fromAppMs: Long,
         val segments: List<Segment>,
-        val at: Long
+        val at: Long,
+        /** 原始打点（相对进程起点的毫秒），用于核对是否有段没打上 */
+        val raw: List<Pair<String, Long>> = emptyList()
     ) {
         /** 弹窗正文：每段一行，把最慢的一段标出来 */
         fun format(): String {
@@ -68,9 +70,20 @@ object StartupTrace {
                 appendLine()
                 appendLine("各段耗时：")
                 segments.forEach { s ->
-                    append("  ").append(s.label).append("  ").append(fmt(s.ms))
-                    if (s === peak && s.ms >= 1000) append("   ← 最慢")
+                    append("  ").append(s.label).append("  ")
+                    if (s.ms < 0) {
+                        append("未打上")
+                    } else {
+                        append(fmt(s.ms))
+                        if (s === peak && s.ms >= 1000) append("   ← 最慢")
+                    }
                     appendLine()
+                }
+                // 有段没打上时给个明确标记，避免「0 相减」再制造假数字，也方便核对
+                val missing = raw.filter { it.second < 0 }
+                if (missing.isNotEmpty()) {
+                    appendLine()
+                    appendLine("未打上的点：${missing.joinToString { it.first }}")
                 }
                 appendLine()
                 appendLine("注：若「进程起点 → App入口」特别大，")
@@ -84,23 +97,44 @@ object StartupTrace {
 
     /**
      * 由时间点数组生成报告。
-     * @param times times[i] 对应 Stage.values()[i] 的绝对 uptime（毫秒）
+     * @param times times[i] 对应 Stage.values()[i] 的绝对 uptime（毫秒），0 表示没打上
+     *
+     * 【v1.0.8 关键修复】
+     * 之前直接 `times[i] - times[i-1]`，一旦某个点没打上（值为 0），
+     * 下一段就会变成「绝对 uptime - 0 = 开机时间」。开机 60 秒时就显示成 60 秒，
+     * 制造出「布局 inflate 60 秒、首帧却只有 194ms」这种物理上不可能的数据。
+     * 现在：没打上的点标记为 -1，相邻任何一端缺失就跳过该段，绝不拿 0 相减。
      */
     fun build(times: LongArray, at: Long): Report {
         val stages = Stage.values()
-        val segs = ArrayList<Segment>()
-        for (i in 1 until minOf(times.size, stages.size)) {
-            val cost = times[i] - times[i - 1]
-            segs += Segment(stages[i].label, if (cost > 0) cost else 0L)
-        }
+        val n = minOf(times.size, stages.size)
+
+        // 把绝对 uptime 转成「相对进程起点」的毫秒；-1 表示没打上
         val base = times[0]
-        val first = times[Stage.FIRST_FRAME.ordinal]
-        val appStart = times[Stage.ATTACH_BASE.ordinal]
+        val rel = LongArray(n) { i ->
+            if (times[i] <= 0L) -1L
+            else if (base > 0 && times[i] >= base) times[i] - base
+            else -1L
+        }
+
+        val segs = ArrayList<Segment>()
+        for (i in 1 until n) {
+            val cost = if (rel[i] >= 0 && rel[i - 1] >= 0) rel[i] - rel[i - 1] else -1L
+            segs += Segment(stages[i].label, cost)
+        }
+        // 没打上的段显示成「—」而不是 0 秒（0 秒会让人以为真的快）
+        val display = segs.map { Segment(it.label, if (it.ms < 0) -1L else it.ms) }
+
+        val first = rel[Stage.FIRST_FRAME.ordinal]
+        val appStart = rel[Stage.ATTACH_BASE.ordinal]
+        val raw = stages.take(n).mapIndexed { i, s -> s.label to rel[i] }
+
         return Report(
-            fromProcessMs = (first - base).coerceAtLeast(0),
-            fromAppMs = if (appStart in 1..first) first - appStart else 0L,
-            segments = segs,
-            at = at
+            fromProcessMs = maxOf(first, 0L),
+            fromAppMs = if (appStart >= 0 && first >= appStart) first - appStart else 0L,
+            segments = display,
+            at = at,
+            raw = raw
         )
     }
 
