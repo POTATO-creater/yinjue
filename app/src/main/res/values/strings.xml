@@ -8,9 +8,19 @@
 
     <!-- 底部导航 -->
     <string name="tab_search">发现</string>
+    <string name="tab_recommend">推荐</string>
+    <string name="tab_podcast">播客</string>
     <string name="tab_download">下载</string>
     <string name="tab_library">本地</string>
     <string name="tab_mine">我的</string>
+
+    <!-- 推荐 / 播客页 -->
+    <string name="discover_recommend">推荐音乐</string>
+    <string name="discover_podcast">播客电台</string>
+    <string name="discover_refresh">换一批</string>
+    <string name="discover_recommend_tip">来自网易云 · 点歌即播，可下载到手机</string>
+    <string name="discover_podcast_tip">精选电台节目 · 点开即可播放</string>
+    <string name="discover_empty">暂时没有内容，点右上角换一批试试</string>
 
     <!-- 我的 -->
     <string name="mine_title">我的</string>

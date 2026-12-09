@@ -38,23 +38,18 @@ class StartupTest {
     fun switchAllTabs() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        // 依次点所有 Tab，确保懒加载的 Fragment 都能正常创建
+        // 依次点所有 Tab，确保懒加载的 Fragment 都能正常创建。
+        // 底部导航用 TabLayout，position 与 TAB_* 常量一一对应。
+        val nav = activity.findViewById<com.google.android.material.tabs.TabLayout>(R.id.bottom_nav)
         for (tab in listOf(
+            MainActivity.TAB_RECOMMEND,
+            MainActivity.TAB_PODCAST,
             MainActivity.TAB_DOWNLOAD,
             MainActivity.TAB_LIBRARY,
             MainActivity.TAB_MINE,
             MainActivity.TAB_SEARCH
         )) {
-            val nav = activity.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
-                R.id.bottom_nav
-            )
-            val id = when (tab) {
-                MainActivity.TAB_DOWNLOAD -> R.id.nav_download
-                MainActivity.TAB_LIBRARY -> R.id.nav_library
-                MainActivity.TAB_MINE -> R.id.nav_mine
-                else -> R.id.nav_search
-            }
-            nav.selectedItemId = id
+            nav.getTabAt(tab)?.select()
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
         }
         controller.pause().stop().destroy()

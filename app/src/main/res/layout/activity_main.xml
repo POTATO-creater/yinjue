@@ -22,15 +22,25 @@
         android:layout_height="1dp"
         android:background="@color/line" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!--
+        底部导航用 TabLayout 而不是 BottomNavigationView：
+        后者在 Material 里有「最多 5 项」的硬限制，加到 6 项会直接抛异常闪退。
+        现在 6 个页签（发现/推荐/播客/下载/本地/我的），TabLayout 没有这个限制。
+        页签在代码里动态 addTab（见 MainActivity.setupBottomNav），图标与文字用 selector 着色。
+    -->
+    <com.google.android.material.tabs.TabLayout
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:background="@color/bg"
-        app:itemIconTint="@color/nav_item"
-        app:itemTextColor="@color/nav_item"
-        app:itemRippleColor="@color/surface2"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom" />
+        app:tabIndicatorHeight="0dp"
+        app:tabIconTint="@color/nav_item"
+        app:tabTextColor="@color/nav_item"
+        app:tabRippleColor="@color/surface2"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
+        app:tabMinWidth="0dp"
+        app:tabPaddingStart="2dp"
+        app:tabPaddingEnd="2dp" />
 
 </LinearLayout>

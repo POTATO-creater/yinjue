@@ -1,0 +1,65 @@
+package com.yinjue.music
+
+import com.yinjue.music.data.remote.DiscoverParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * 发现页解析器单测。
+ * 用真实接口返回结构的精简样本，锁住字段映射和 http→https 升级。
+ */
+class DiscoverParserTest {
+
+    @Test
+    fun `每日推荐 解析出歌曲并补全播放链接`() {
+        val json = """{"code":200,"data":{"dailySongs":[
+            {"name":"绝对占有，相对自由","id":29431061,
+             "ar":[{"name":"陈粒"}],"al":{"picUrl":"http://p3.music.126.net/abc.jpg"}}
+        ]}}"""
+        val list = DiscoverParser.dailySongs(json)
+        assertEquals(1, list.size)
+        val s = list[0]
+        assertEquals("29431061", s.id)
+        assertEquals("绝对占有，相对自由", s.title)
+        assertEquals("陈粒", s.author)
+        assertTrue("封面应升级为 https", s.pic.startsWith("https://"))
+        assertTrue("播放链接应带 auth", s.url.contains("type=url") && s.url.contains("auth="))
+        assertTrue("歌词链接应带 auth", s.lrc.contains("type=lrc") && s.lrc.contains("auth="))
+        assertEquals("netease", s.server)
+    }
+
+    @Test
+    fun `推荐新歌 从嵌套song结构取值`() {
+        val json = """{"code":200,"result":[{"id":3462903358,"name":"成全","song":{"name":"成全","artists":[{"name":"江辰"}],"album":{"picUrl":"http://p4.music.126.net/x.jpg"}}}]}"""
+        val list = DiscoverParser.newSongs(json)
+        assertEquals(1, list.size)
+        assertEquals("3462903358", list[0].id)
+        assertEquals("成全", list[0].title)
+        assertEquals("江辰", list[0].author)
+        assertTrue(list[0].pic.startsWith("https://"))
+    }
+
+    @Test
+    fun `播客节目 用mainSong的id作为播放id`() {
+        val json = """{"code":200,"result":[{"name":"外层节目","picUrl":"","program":{"name":"呼吸练习","coverUrl":"http://p4.music.126.net/c.jpg","dj":{"nickname":"黄执中"},"mainSong":{"id":3470330018,"name":"呼吸练习"}}}]}"""
+        val list = DiscoverParser.podcastPrograms(json)
+        assertEquals(1, list.size)
+        assertEquals("3470330018", list[0].id)
+        assertEquals("呼吸练习", list[0].title)
+        assertEquals("黄执中", list[0].author)
+        assertTrue(list[0].pic.startsWith("https://"))
+    }
+
+    @Test
+    fun `脏数据与异常结构 返回空列表而不抛异常`() {
+        assertTrue(DiscoverParser.dailySongs("not a json").isEmpty())
+        assertTrue(DiscoverParser.dailySongs("""{"code":301}""").isEmpty())
+        assertTrue(DiscoverParser.newSongs("""{"result":"wrong type"}""").isEmpty())
+        // 没有 id 的项应被丢弃
+        val withBad = """{"data":{"dailySongs":[{"name":"无id"},{"name":"有id","id":1,"ar":[],"al":{}}]}}"""
+        val list = DiscoverParser.dailySongs(withBad)
+        assertEquals(1, list.size)
+        assertEquals("1", list[0].id)
+    }
+}

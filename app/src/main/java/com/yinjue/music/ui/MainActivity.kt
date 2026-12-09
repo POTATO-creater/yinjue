@@ -23,9 +23,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 import com.yinjue.music.R
 import com.yinjue.music.databinding.ActivityMainBinding
 import com.yinjue.music.player.PlayerHolder
+import com.yinjue.music.ui.discover.DiscoverFragment
 import com.yinjue.music.ui.download.DownloadFragment
 import com.yinjue.music.ui.library.LibraryFragment
 import com.yinjue.music.ui.mine.MineFragment
@@ -170,18 +172,26 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- Tab 切换 ----------------
 
+    /**
+     * 底部 6 个页签用 TabLayout 动态添加。
+     * position 与 TAB_* 常量一一对应（见 TAB_ORDER），省去 id 映射。
+     */
     private fun setupBottomNav() {
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            if (!syncingNav) {
-                when (item.itemId) {
-                    R.id.nav_search -> switchTab(TAB_SEARCH)
-                    R.id.nav_download -> switchTab(TAB_DOWNLOAD)
-                    R.id.nav_library -> switchTab(TAB_LIBRARY)
-                    R.id.nav_mine -> switchTab(TAB_MINE)
-                }
-            }
-            true
+        TAB_ICONS.indices.forEach { i ->
+            binding.bottomNav.addTab(
+                binding.bottomNav.newTab()
+                    .setIcon(TAB_ICONS[i])
+                    .setText(getString(TAB_LABELS[i]))
+            )
         }
+        binding.bottomNav.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (!syncingNav) switchTab(tab.position)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
     }
 
     /**
@@ -216,15 +226,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun syncNavSelection(tab: Int) {
-        val menuId = menuIdOf(tab)
-        if (binding.bottomNav.selectedItemId != menuId) {
+        val target = binding.bottomNav.getTabAt(tab) ?: return
+        if (binding.bottomNav.selectedTabPosition != tab) {
             syncingNav = true
-            binding.bottomNav.selectedItemId = menuId
+            target.select()
             syncingNav = false
         }
     }
 
     private fun createFragment(tab: Int): Fragment = when (tab) {
+        TAB_RECOMMEND -> DiscoverFragment.newInstance(DiscoverFragment.MODE_RECOMMEND)
+        TAB_PODCAST -> DiscoverFragment.newInstance(DiscoverFragment.MODE_PODCAST)
         TAB_DOWNLOAD -> DownloadFragment()
         TAB_LIBRARY -> LibraryFragment()
         TAB_MINE -> MineFragment()
@@ -232,17 +244,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun tagOf(tab: Int): String = when (tab) {
+        TAB_RECOMMEND -> TAG_RECOMMEND
+        TAB_PODCAST -> TAG_PODCAST
         TAB_DOWNLOAD -> TAG_DOWNLOAD
         TAB_LIBRARY -> TAG_LIBRARY
         TAB_MINE -> TAG_MINE
         else -> TAG_SEARCH
-    }
-
-    private fun menuIdOf(tab: Int): Int = when (tab) {
-        TAB_DOWNLOAD -> R.id.nav_download
-        TAB_LIBRARY -> R.id.nav_library
-        TAB_MINE -> R.id.nav_mine
-        else -> R.id.nav_search
     }
 
     // ---------------- 迷你播放条 ----------------
@@ -377,9 +384,11 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val TAB_SEARCH = 0
-        const val TAB_DOWNLOAD = 1
-        const val TAB_LIBRARY = 2
-        const val TAB_MINE = 3
+        const val TAB_RECOMMEND = 1
+        const val TAB_PODCAST = 2
+        const val TAB_DOWNLOAD = 3
+        const val TAB_LIBRARY = 4
+        const val TAB_MINE = 5
         const val EXTRA_OPEN_TAB = "open_tab"
 
         private const val KEY_TAB = "cur_tab"
@@ -388,10 +397,24 @@ class MainActivity : AppCompatActivity() {
         private const val SLOW_START_MS = 3500L
 
         private const val TAG_SEARCH = "f_search"
+        private const val TAG_RECOMMEND = "f_recommend"
+        private const val TAG_PODCAST = "f_podcast"
         private const val TAG_DOWNLOAD = "f_download"
         private const val TAG_LIBRARY = "f_library"
         private const val TAG_MINE = "f_mine"
 
-        private val ALL_TAGS = listOf(TAG_SEARCH, TAG_DOWNLOAD, TAG_LIBRARY, TAG_MINE)
+        private val ALL_TAGS = listOf(
+            TAG_SEARCH, TAG_RECOMMEND, TAG_PODCAST, TAG_DOWNLOAD, TAG_LIBRARY, TAG_MINE
+        )
+
+        /** 页签图标与标题，下标即 position，与 TAB_* 常量一一对应 */
+        private val TAB_ICONS = intArrayOf(
+            R.drawable.ic_search, R.drawable.ic_recommend, R.drawable.ic_podcast,
+            R.drawable.ic_download, R.drawable.ic_folder, R.drawable.ic_mine
+        )
+        private val TAB_LABELS = intArrayOf(
+            R.string.tab_search, R.string.tab_recommend, R.string.tab_podcast,
+            R.string.tab_download, R.string.tab_library, R.string.tab_mine
+        )
     }
 }

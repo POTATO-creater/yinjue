@@ -3,6 +3,7 @@ package com.yinjue.music.data.repo
 import com.yinjue.music.data.local.FileStore
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.AuthSigner
+import com.yinjue.music.data.remote.DiscoverApi
 import com.yinjue.music.data.remote.MusicApi
 import java.io.File
 
@@ -41,6 +42,15 @@ object MusicRepository {
         }
         return MusicApi.lyric(url)
     }
+
+    /** 每日推荐歌曲（发现页） */
+    suspend fun dailyRecommend(): List<Song> = DiscoverApi.dailySongs()
+
+    /** 推荐新歌（发现页） */
+    suspend fun newSongs(): List<Song> = DiscoverApi.newSongs()
+
+    /** 推荐播客节目（播客页） */
+    suspend fun podcasts(): List<Song> = DiscoverApi.podcastPrograms()
 
     /** 本地文件列表 */
     fun localTracks() = FileStore.scan()
