@@ -1,5 +1,6 @@
 package com.yinjue.music.util
 
+import com.yinjue.music.BuildConfig
 import java.util.Locale
 
 /**
@@ -10,14 +11,24 @@ import java.util.Locale
  * - 打点采集在 [StartupTimer]
  * - 弹窗展示在 MainActivity
  *
- * 这样拆开是为了：想改显示格式只动这里，想加采集点只动 StartupTimer，
- * 不会像以前那样所有启动逻辑挤在一个文件里越改越乱。
- *
  * 【时间基准】
  * 所有时间点都是 SystemClock.uptimeMillis() 的绝对值，彼此相减才有意义。
- * 不要用 elapsedRealtime()（含深度睡眠），基准不同会算出负值。
+ * 段与段之间用的是「绝对 uptime 的原始差值」，不是相对某个基准再相减，
+ * 从数学上杜绝「0 相减造出绝对 uptime 假数字」和负跨度污染。
+ *
+ * 【v1.0.11 关键变化：把进程起点段放回来】
+ * v1.0.10 因为保活导致 60 秒误报，把 PROCESS_START→ATTACH_BASE 整段从报告里删了。
+ * 这等于把真凶藏了起来：用户报的「布局 inflate 60 秒、首帧 194ms」本身就自相矛盾，
+ * 说明 60 秒根本不在我们打点覆盖的区间里——最可能就在被删掉的那段
+ * （zygote fork / 类加载 / ContentProvider / androidx.startup / 备份恢复）。
+ * 现在两段都显示：
+ * - 「本次启动（App入口→首帧）」：v1.0.10 口径，判断本次到底慢不慢；
+ * - 「进程起点→App入口（含系统fork/类加载/ContentProvider）」：原始跨度，专门用来找真凶。
  */
 object StartupTrace {
+
+    /** 进程起点段的显示标签，明确说明这一段包含哪些系统阶段 */
+    const val PROCESS_SEGMENT_LABEL = "进程起点→App入口（含系统fork/类加载/ContentProvider）"
 
     /**
      * 采集点。ordinal 顺序 = 时间顺序，报告按相邻两点算耗时。
@@ -46,26 +57,64 @@ object StartupTrace {
     data class Segment(val label: String, val ms: Long)
 
     /**
+     * watchdog 的一次结论。独立数据类，避免 StartupTrace 反向依赖 MainThreadWatchdog。
+     * [stackSummary] 很长，展示时统一走 [stackSummaryTruncated] 截断。
+     */
+    data class WatchdogSnapshot(
+        val detected: Boolean = false,
+        val stallMs: Long = 0L,
+        val stage: String = "",
+        val stackSummary: String = "",
+        val recovered: Boolean = false,
+        val recoveredMs: Long = 0L,
+        val at: Long = 0L
+    ) {
+        companion object {
+            /** 弹窗里堆栈摘要最多显示的字符数，超出截断 */
+            const val MAX_STACK_CHARS = 1600
+        }
+
+        fun stackSummaryTruncated(maxChars: Int = MAX_STACK_CHARS): String {
+            val s = stackSummary
+            return if (s.length <= maxChars) s
+            else s.take(maxChars) + "\n…（堆栈已截断，完整内容见 filesDir/watchdog.txt）"
+        }
+    }
+
+    /**
      * 一次启动的报告。
      *
-     * [fromProcessMs] 从进程起点算，可能受「进程保活」影响而虚大：
-     * 用户按 Home 退出后进程没死，再点图标时起点还是上一次的时间。
-     * [fromAppMs] 从 App 入口算，反映本次启动真正花了多久，更可靠。
-     * 两个都显示出来，用户一眼就能判断是「真慢」还是「起点错了」。
+     * [fromProcessMs] 保留字段兼容旧调用，值等同本次真实耗时。
+     * [fromAppMs] 从 App 入口算，反映本次启动真正花了多久，是判断「慢不慢」的依据。
+     * [processSegMs] 进程起点→App入口的原始跨度（绝对 uptime 相减），-1 表示没打上。
+     * [watchdog] 主线程 watchdog 结论，可能为 null（未启动 / 未抓到卡顿）。
      */
     data class Report(
         val fromProcessMs: Long,
         val fromAppMs: Long,
         val segments: List<Segment>,
         val at: Long,
-        /** 原始打点（相对进程起点的毫秒），用于核对是否有段没打上 */
-        val raw: List<Pair<String, Long>> = emptyList()
+        /** 原始打点（相对 App 入口的毫秒），用于核对是否有段没打上 */
+        val raw: List<Pair<String, Long>> = emptyList(),
+        val processSegMs: Long = -1L,
+        val watchdog: WatchdogSnapshot? = null,
+        val versionName: String = BuildConfig.VERSION_NAME,
+        val versionCode: Int = BuildConfig.VERSION_CODE
     ) {
-        /** 弹窗正文：每段一行，把最慢的一段标出来 */
+        /** 弹窗正文：版本 + 完整时间线 + watchdog 结论；每段一行，最慢一段标出来 */
         fun format(): String {
             val peak = segments.filter { it.ms > 0 }.maxByOrNull { it.ms }
             return buildString {
+                appendLine("音掘 v$versionName（versionCode $versionCode）")
                 appendLine("本次启动（App入口→首帧）：${fmt(fromAppMs)}")
+                appendLine()
+                appendLine("【全程原始口径】（判断本次慢不慢请只看上面一行）")
+                appendLine("  $PROCESS_SEGMENT_LABEL：${fmtRaw(processSegMs)}")
+                appendLine("  App入口→首帧：${fmt(fromAppMs)}")
+                if (processSegMs > 0 && processSegMs > fromAppMs) {
+                    appendLine("  注：进程起点段明显偏大——可能是保活留下的旧起点，")
+                    appendLine("      也可能是系统阶段真的卡住。看下面 watchdog 堆栈可区分。")
+                }
                 appendLine()
                 appendLine("各段耗时：")
                 segments.forEach { s ->
@@ -79,12 +128,34 @@ object StartupTrace {
                     appendLine()
                 }
                 appendLine()
-                appendLine("口径：只计本次从 App 入口到首帧的耗时。")
-                appendLine("进程保活导致的旧起点已不计入，不会再虚报 60 秒。")
+                appendLine("口径：只计本次从 App 入口到首帧的耗时作为「本次耗时」；")
+                appendLine("进程起点段是原始值，专门用来抓系统阶段的阻塞，两者不要混为一谈。")
                 appendLine()
-                append("记录时间：").append(at)
+                append("记录时间：").appendLine(at)
+
+                // watchdog 结论放最后，堆栈摘要可截断
+                appendLine("---------- 主线程 watchdog ----------")
+                val w = watchdog
+                if (w?.detected == true) {
+                    appendLine("是否检测到主线程卡顿：是")
+                    appendLine(
+                        "卡顿时长：${fmt(w.stallMs)}" +
+                            if (w.recovered) "（已恢复，共 ${fmt(w.recoveredMs)}）"
+                            else "（观察窗口内未恢复）"
+                    )
+                    appendLine("卡顿阶段：${w.stage.ifBlank { "未知" }}")
+                    appendLine("堆栈摘要：")
+                    appendLine(w.stackSummaryTruncated())
+                } else {
+                    appendLine(
+                        "是否检测到主线程卡顿：否" +
+                            if (w == null) "（watchdog 未产生结论）" else ""
+                    )
+                }
             }
         }
+
+        private fun fmtRaw(ms: Long): String = if (ms < 0) "未打上" else fmt(ms)
     }
 
     /**
@@ -94,28 +165,37 @@ object StartupTrace {
      * 【v1.0.8 修复】没打上的点标记为 -1，相邻任何一端缺失就跳过该段，
      * 绝不拿 0 相减制造「绝对 uptime」的假数字。
      *
-     * 【v1.0.10 关键修复】基准从「进程起点」改为「App 入口」(ATTACH_BASE)：
-     * PROCESS_START 取自 Process.getStartUptimeMillis()（进程 fork 时刻），
-     * 音掘有播放/下载前台服务、进程常年不被杀死，用户「重新打开」时这个起点
-     * 还是上一次的，算出 60 秒的虚高值——这就是反复出现的「60 秒」真凶。
-     * 它既不能反映本次启动，也不是真的阻塞，因此直接从分段里剔除：
-     * 分段从 ATTACH_BASE 之后算起，报告只反映「本次从 App 入口到首帧」的真实耗时。
+     * 【v1.0.11 关键修复】进程起点段用**两个绝对 uptime 直接相减**算出，
+     * 不再把它从报告里删掉；是否虚高交给用户结合 watchdog 堆栈判断，而不是替用户做决定。
+     * 同时保留 v1.0.10 的「App入口→首帧」口径作为本次耗时，避免保活误报。
      */
-    fun build(times: LongArray, at: Long): Report {
+    fun build(
+        times: LongArray,
+        at: Long,
+        watchdog: WatchdogSnapshot? = null,
+        versionName: String = BuildConfig.VERSION_NAME,
+        versionCode: Int = BuildConfig.VERSION_CODE
+    ): Report {
         val stages = Stage.values()
         val n = minOf(times.size, stages.size)
 
-        // 基准 = App 入口（本次真实起点），不再用进程 fork 时刻
-        val base = times[Stage.ATTACH_BASE.ordinal]
-        // 相对 App 入口的毫秒；-1 表示没打上或早于基准
+        // 进程起点段：绝对 uptime 直接相减。只有两个点都有效且顺序正确才算，
+        // 否则 -1（显示「未打上」），既不制造负数也不制造假数字。
+        val ps = times.getOrNull(Stage.PROCESS_START.ordinal) ?: 0L
+        val ab = times.getOrNull(Stage.ATTACH_BASE.ordinal) ?: 0L
+        val processSeg = if (ps > 0L && ab > 0L && ab >= ps) ab - ps else -1L
+
+        // 本次耗时基准 = App 入口。相对值只用于「本次」各段，不参与进程起点段。
+        val base = ab
         val rel = LongArray(n) { i ->
             val t = times[i]
             if (t <= 0L || base <= 0L || t < base) -1L else t - base
         }
 
-        // 从 ATTACH_BASE 的下一段开始算（下标 2 = APP_CREATE），
-        // 彻底跳过「进程起点 → App入口」这段必然虚高的跨度
         val segs = ArrayList<Segment>()
+        // 把进程起点段放回报告（>0 才显示，0ms 无信息量且会干扰「最慢」判定）
+        if (processSeg > 0L) segs += Segment(PROCESS_SEGMENT_LABEL, processSeg)
+        // 从 APP_CREATE（下标 2）起算本次各段
         for (i in 2 until n) {
             val cost = if (rel[i] >= 0 && rel[i - 1] >= 0) rel[i] - rel[i - 1] else -1L
             segs += Segment(stages[i].label, cost)
@@ -123,7 +203,6 @@ object StartupTrace {
         val display = segs.map { Segment(it.label, if (it.ms < 0) -1L else it.ms) }
 
         val first = rel[Stage.FIRST_FRAME.ordinal]
-        // fromAppMs 现在就是 first 本身（基准已是 App 入口）
         val fromApp = if (first >= 0) first else 0L
         val raw = stages.take(n).mapIndexed { i, s -> s.label to rel[i] }
 
@@ -132,7 +211,11 @@ object StartupTrace {
             fromAppMs = fromApp,
             segments = display,
             at = at,
-            raw = raw
+            raw = raw,
+            processSegMs = processSeg,
+            watchdog = watchdog,
+            versionName = versionName,
+            versionCode = versionCode
         )
     }
 

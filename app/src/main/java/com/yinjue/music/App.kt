@@ -13,6 +13,7 @@ import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.update.UpdateManager
 import com.yinjue.music.util.CrashHandler
+import com.yinjue.music.util.MainThreadWatchdog
 import com.yinjue.music.util.StartupTimer
 import com.yinjue.music.util.StartupTrace
 import kotlinx.coroutines.CoroutineScope
@@ -61,6 +62,11 @@ class App : Application() {
      * 所以把 handler 提前到这里装。
      */
     override fun attachBaseContext(base: Context?) {
+        // 比 ContentProvider 还早：watchdog 在这一刻就跑起来，才能覆盖
+        // 类加载 / ContentProvider / androidx.startup 这些 App 打点抓不到的区间。
+        // 它自己起后台线程，这里只做一次初始化，不碰 IO、不依赖任何 Application 单例。
+        if (base != null) runCatching { MainThreadWatchdog.start(base) }
+
         // 最早的可打点位置，比 ContentProvider 还早
         StartupTimer.markAttachBase()
         super.attachBaseContext(base)

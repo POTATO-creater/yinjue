@@ -24,6 +24,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
+import com.yinjue.music.BuildConfig
 import com.yinjue.music.R
 import com.yinjue.music.databinding.ActivityMainBinding
 import com.yinjue.music.player.PlayerHolder
@@ -34,6 +35,7 @@ import com.yinjue.music.ui.mine.MineFragment
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.search.SearchFragment
 import com.yinjue.music.util.CrashHandler
+import com.yinjue.music.util.MainThreadWatchdog
 import com.yinjue.music.util.StartupTimer
 import com.yinjue.music.util.StartupTrace
 import kotlinx.coroutines.launch
@@ -55,6 +57,9 @@ class MainActivity : AppCompatActivity() {
 
     private var currentTab = TAB_SEARCH
     private var syncingNav = false
+
+    /** 崩溃 / 自愈 / 启动慢弹窗一次只弹一个，避免窗口叠在一起 */
+    private var diagnosticDialogShown = false
 
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -130,34 +135,63 @@ class MainActivity : AppCompatActivity() {
         // 能走到这里说明启动成功，把「连续崩溃」计数清零
         runCatching { CrashHandler.resetStreak(this) }
 
-        when {
-            showLastCrashIfAny() -> return
-            showHealNoteIfAny() -> return
-            totalMs >= SLOW_START_MS -> showSlowStartupIfAny(totalMs)
+        val handled = when {
+            showLastCrashIfAny() -> true
+            showHealNoteIfAny() -> true
+            else -> false
+        }
+        if (handled) diagnosticDialogShown = true
+
+        // 首帧前就慢：立刻弹。报告里已含 watchdog 在 attachBaseContext 之后抓到的结论。
+        if (!handled && totalMs >= SLOW_START_MS) {
+            diagnosticDialogShown = true
+            showSlowStartupIfAny(totalMs)
+        }
+
+        // 首帧后再观察 8 秒。首帧只是启动主题背景先画出来，真正的界面内容可能随后才到；
+        // 这段阻塞现有打点完全看不见，只能靠 watchdog。窗口结束时补一次弹窗。
+        runCatching {
+            MainThreadWatchdog.scheduleFinish {
+                if (diagnosticDialogShown) return@scheduleFinish
+                val w = runCatching { MainThreadWatchdog.snapshot() }.getOrNull()
+                if (w?.detected == true) {
+                    diagnosticDialogShown = true
+                    showSlowStartupIfAny(totalMs)
+                }
+            }
         }
     }
 
     /**
-     * 冷启动超过 3.5 秒才提示，并展示分段耗时。
+     * 弹启动慢诊断：版本 + 完整时间线（含进程起点段）+ watchdog 结论 + 堆栈摘要。
      *
-     * v1.0.7：以前只显示「启动慢 60.4 秒」，看不出卡在哪，等于没诊断。
-     * 现在 StartupTimer 落盘了每段耗时，这里优先显示分段报告；
-     * 万一读不到（老数据/异常），退回旧的单数提示，保证不白弹。
-     *
-     * 用户可以直接截图给我，不必连电脑抓 logcat。
+     * 用户可以直接选中复制或截图，不必连电脑抓 logcat。
+     * 只读内存里的本次报告，不读落盘旧报告——旧版本曾把「进程起点算起 60 秒」
+     * 写进落盘文本，读回来会再次误导。
      */
     private fun showSlowStartupIfAny(totalMs: Long) {
-        if (totalMs < SLOW_START_MS) return
-        // v1.0.10：只读「本次」报告，不再读落盘的旧报告——
-        // 旧版曾把「进程起点算起 60 秒」写进落盘文本，读回来会再次误导。
-        val trace = runCatching { StartupTimer.currentReport()?.format() }.getOrNull()
-        val body = trace?.takeIf { it.isNotBlank() }
-            ?: getString(R.string.startup_slow_body, String.format(Locale.CHINA, "%.1f", totalMs / 1000f))
+        val watchdog = runCatching { MainThreadWatchdog.snapshot() }.getOrNull()
+        // 首帧快的场景，卡顿发生在首帧之后：此时也要弹，让用户看到 watchdog 结论
+        if (totalMs < SLOW_START_MS && watchdog?.detected != true) return
 
-        showTextDialog(
-            title = getString(R.string.startup_slow_title),
-            body = body
-        )
+        val cached = runCatching { StartupTimer.currentReport() }.getOrNull()
+        // 首帧后才抓到的卡顿，缓存报告里的 watchdog 还是旧值，用最新结论刷新一下再显示。
+        val fresh = if (cached != null && watchdog?.detected == true &&
+            cached.watchdog?.detected != true
+        ) cached.copy(watchdog = watchdog) else cached
+
+        val body = runCatching { fresh?.format() }.getOrNull()?.takeIf { it.isNotBlank() }
+            ?: buildString {
+                appendLine("音掘 v${BuildConfig.VERSION_NAME}（versionCode ${BuildConfig.VERSION_CODE}）")
+                append(
+                    getString(
+                        R.string.startup_slow_body,
+                        String.format(Locale.CHINA, "%.1f", totalMs / 1000f)
+                    )
+                )
+            }
+
+        showTextDialog(title = getString(R.string.startup_slow_title), body = body)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

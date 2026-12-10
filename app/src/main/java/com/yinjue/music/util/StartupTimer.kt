@@ -77,7 +77,10 @@ object StartupTimer {
         reported = true
 
         mark(Stage.FIRST_FRAME)
-        val report = StartupTrace.build(points, System.currentTimeMillis())
+        // 注入 watchdog 结论：首帧前卡住时，它已经在 attachBaseContext 之后抓到堆栈了。
+        // 只是读一个 volatile 字段，主线程零 IO。
+        val watchdog = runCatching { MainThreadWatchdog.snapshot() }.getOrNull()
+        val report = StartupTrace.build(points, System.currentTimeMillis(), watchdog)
         currentReport = report
         // v1.0.10：改用本次真实耗时（App入口→首帧）作返回值与弹窗触发依据。
         // 进程保活时 fromProcessMs 会虚高到几十秒，绝不能拿它判断「慢不慢」。
@@ -87,13 +90,19 @@ object StartupTimer {
             Log.d(TAG, "首帧：本次(App入口) ${total}ms")
         }
 
+        // 这里在 onPreDraw 回调里（主线程、绘制遍历中间），绝不能做磁盘 IO。
+        // 丢到后台线程写，落盘内容主要是给 adb / 下次启动核对，不参与本次弹窗。
+        val appContext = context.applicationContext
         runCatching {
-            context.applicationContext
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY_LAST, "$total|${report.fromAppMs}|${System.currentTimeMillis()}")
-                .putString(KEY_TRACE, report.format())
-                .apply()
+            Thread {
+                runCatching {
+                    appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        .edit()
+                        .putString(KEY_LAST, "$total|${report.fromAppMs}|${System.currentTimeMillis()}")
+                        .putString(KEY_TRACE, report.format())
+                        .apply()
+                }
+            }.apply { isDaemon = true; name = "yinjue-startup-persist" }.start()
         }
         return total
     }
