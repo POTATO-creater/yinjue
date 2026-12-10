@@ -1,9 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.10",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.10/yinjue-1.0.10.apk",
-  "size": 3756715,
-  "changelog": "- fix: 弃用进程起点口径，弹窗改用本次App入口到首帧耗时，修复保活误报60秒",
+  "versionCode": 13,
+  "versionName": "1.0.12",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.12/yinjue-1.0.12.apk",
+  "size": 3761967,
+  "changelog": "- feat: v1.0.12 关闭自动备份消除60秒恢复超时 + watchdog启动诊断",
   "force": false,
   "minVersionCode": 0
 }
