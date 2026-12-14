@@ -52,6 +52,15 @@ object MusicRepository {
     /** 推荐播客节目（播客页） */
     suspend fun podcasts(): List<Song> = DiscoverApi.podcastPrograms()
 
+    /** 播客全部分类 */
+    suspend fun podcastCategories() = DiscoverApi.podcastCategories()
+
+    /** 某分类下的热门电台 */
+    suspend fun podcastRadios(cateId: String) = DiscoverApi.radiosByCategory(cateId)
+
+    /** 某电台的节目列表（可直接播放/下载） */
+    suspend fun podcastProgramsOf(rid: String) = DiscoverApi.programsOfRadio(rid)
+
     /** 本地文件列表 */
     fun localTracks() = FileStore.scan()
 }

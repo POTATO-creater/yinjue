@@ -1,5 +1,7 @@
 package com.yinjue.music.data.remote
 
+import com.yinjue.music.data.model.PodcastCategory
+import com.yinjue.music.data.model.PodcastRadio
 import com.yinjue.music.data.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,10 +45,30 @@ object DiscoverApi {
         DiscoverParser.newSongs(body)
     }
 
-    /** 推荐播客节目 */
+    /** 推荐播客节目（首页推荐区用） */
     suspend fun podcastPrograms(): List<Song> = withContext(Dispatchers.IO) {
         val body = getText("$BASE/personalized/djprogram") ?: return@withContext emptyList()
         DiscoverParser.podcastPrograms(body)
+    }
+
+    /** 播客全部分类（/dj/catelist → categories[]） */
+    suspend fun podcastCategories(): List<PodcastCategory> = withContext(Dispatchers.IO) {
+        val body = getText("$BASE/dj/catelist") ?: return@withContext emptyList()
+        DiscoverParser.podcastCategories(body)
+    }
+
+    /** 某分类下的热门电台（/dj/radio/hot?cateId= → djRadios[]） */
+    suspend fun radiosByCategory(cateId: String): List<PodcastRadio> = withContext(Dispatchers.IO) {
+        val body = getText("$BASE/dj/radio/hot?cateId=$cateId&limit=30")
+            ?: return@withContext emptyList()
+        DiscoverParser.podcastRadios(body)
+    }
+
+    /** 某电台的节目列表（/dj/program?rid= → programs[]，转成可播放的 Song） */
+    suspend fun programsOfRadio(rid: String): List<Song> = withContext(Dispatchers.IO) {
+        val body = getText("$BASE/dj/program?rid=$rid&limit=30")
+            ?: return@withContext emptyList()
+        DiscoverParser.radioPrograms(body)
     }
 
     private fun getText(url: String): String? = try {

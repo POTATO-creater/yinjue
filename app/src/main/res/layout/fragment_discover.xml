@@ -41,6 +41,68 @@
             app:tint="@color/text_secondary" />
     </LinearLayout>
 
+    <!-- 搜索入口：搜到的结果显示在下方同一列表，清空后回到推荐 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_search"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="2dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@string/hint_search"
+            android:src="@drawable/ic_search"
+            app:tint="@color/text_dim" />
+
+        <EditText
+            android:id="@+id/et_search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/hint_search"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_dim"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/btn_clear_search"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_cancel"
+            android:padding="9dp"
+            android:src="@drawable/ic_clean"
+            android:visibility="gone"
+            app:tint="@color/text_dim" />
+
+        <ImageButton
+            android:id="@+id/btn_search"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hint_search"
+            android:padding="9dp"
+            android:src="@drawable/ic_search"
+            app:tint="@color/red" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/tv_subtitle"
         android:layout_width="match_parent"

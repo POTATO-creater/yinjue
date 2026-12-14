@@ -24,8 +24,8 @@
 
     <!--
         底部导航用 TabLayout 而不是 BottomNavigationView：
-        后者在 Material 里有「最多 5 项」的硬限制，加到 6 项会直接抛异常闪退。
-        现在 6 个页签（发现/推荐/播客/下载/本地/我的），TabLayout 没有这个限制。
+        后者在 Material 里有「最多 5 项」的硬限制。
+        现在 4 个页签（发现/播客/音乐库/我的），其中发现含推荐+搜索、音乐库含下载+本地。
         页签在代码里动态 addTab（见 MainActivity.setupBottomNav），图标与文字用 selector 着色。
     -->
     <com.google.android.material.tabs.TabLayout

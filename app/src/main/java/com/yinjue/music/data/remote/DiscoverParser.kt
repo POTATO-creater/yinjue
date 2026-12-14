@@ -4,6 +4,8 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.yinjue.music.data.model.PodcastCategory
+import com.yinjue.music.data.model.PodcastRadio
 import com.yinjue.music.data.model.Song
 
 /**
@@ -72,17 +74,70 @@ object DiscoverParser {
         )
     }
 
+    // ---------------- 播客全量浏览 ----------------
+
+    /**
+     * 播客分类：/dj/catelist → categories[]
+     * 每项形如 { id, name, pic56x56Url }
+     */
+    fun podcastCategories(json: String): List<PodcastCategory> = parseObjects(
+        json, "categories"
+    ) { o ->
+        val id = intStr(o, "id")
+        PodcastCategory(
+            id = id,
+            name = o.str("name"),
+            pic = https(o.str("pic56x56Url"))
+        ).takeIf { it.id.isNotBlank() }
+    }
+
+    /**
+     * 分类下热门电台：/dj/radio/hot → djRadios[]
+     * 每项形如 { id, name, picUrl, desc, programCount }
+     */
+    fun podcastRadios(json: String): List<PodcastRadio> = parseObjects(
+        json, "djRadios"
+    ) { o ->
+        val id = intStr(o, "id")
+        PodcastRadio(
+            id = id,
+            name = o.str("name"),
+            pic = https(o.str("picUrl")),
+            desc = o.str("desc"),
+            programCount = o.objInt("programCount")
+        ).takeIf { it.id.isNotBlank() }
+    }
+
+    /**
+     * 电台节目：/dj/program → programs[]
+     * 每项形如 { name, mainSong:{id,name}, dj:{nickname}|"字符串", coverUrl }
+     * mainSong.id 可接回 nxvav 的 url/lrc 签名链路，实现播放与下载。
+     */
+    fun radioPrograms(json: String): List<Song> = parseObjects(json, "programs") { o ->
+        val mainSong = o.obj("mainSong")
+        val id = intStr(mainSong ?: o, "id")
+        Song(
+            id = id,
+            title = o.str("name").ifBlank { mainSong?.str("name").orEmpty() },
+            author = djName(o),
+            pic = https(o.str("coverUrl")),
+            url = AuthSigner.audioUrl("netease", id),
+            lrc = AuthSigner.lrcUrl("netease", id),
+            server = "netease"
+        ).takeIf { it.id.isNotBlank() }
+    }
+
     // ---------------- 内部工具 ----------------
 
     /**
-     * 从 json 里取出指定路径下的数组，逐项交给 [map] 转成 Song。
-     * 任何一步结构不对（缺字段、类型不符、解析异常）都返回空列表，绝不抛异常给上层。
+     * 从指定路径取数组，逐项转成任意类型；结构不对返回空列表，绝不抛异常。
+     * [map] 返回 null 的项会被丢弃，方便调用方过滤脏数据。
      */
-    private inline fun parseArray(
+    private inline fun <reified T> parseObjects(
         json: String,
         vararg path: String,
-        map: (JsonObject) -> Song
-    ): List<Song> {
+        map: (JsonObject) -> T?
+    ): List<T> {
         return try {
             var el: JsonElement? = JsonParser.parseString(json)
             for (key in path) {
@@ -90,14 +145,54 @@ object DiscoverParser {
             }
             val arr: JsonArray = el?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
             arr.mapNotNull { item ->
-                if (!item.isJsonObject) return@mapNotNull null
-                val song = map(item.asJsonObject)
-                // 没有 id 就没有播放链接，是脏数据，丢掉
-                song.takeIf { it.id.isNotBlank() }
+                if (!item.isJsonObject) null else map(item.asJsonObject)
             }
         } catch (e: Exception) {
             emptyList()
         }
+    }
+
+    /** 旧版 Song 数组解析，委托给通用实现 */
+    private inline fun parseArray(
+        json: String,
+        vararg path: String,
+        map: (JsonObject) -> Song
+    ): List<Song> = parseObjects(json, *path) { o ->
+        val song = map(o)
+        song.takeIf { it.id.isNotBlank() }
+    }
+
+    /** 取 id：网易云的 id 是数字，asString 对数字也返回字面量 */
+    private fun intStr(o: JsonObject, key: String): String {
+        val v = o.get(key) ?: return ""
+        return try {
+            if (v.isJsonNull) "" else v.asString
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    private fun JsonObject.objInt(key: String): Int {
+        val v = get(key) ?: return 0
+        return try {
+            if (v.isJsonNull) 0 else v.asInt
+        } catch (e: Exception) {
+            0
+        }
+    }
+
+    /**
+     * dj 字段在 /dj/program 里是字符串（"四十只烤翅"），
+     * 在 /personalized/djprogram 里是对象（{nickname}）——两种都要兼容。
+     */
+    private fun djName(program: JsonObject): String {
+        val dj = program.get("dj") ?: return ""
+        if (dj.isJsonPrimitive) return runCatching { dj.asString }.getOrDefault("")
+        if (dj.isJsonObject) {
+            val o = dj.asJsonObject
+            return o.str("nickname").ifBlank { o.str("name") }
+        }
+        return ""
     }
 
     private fun JsonObject.obj(key: String): JsonObject? =

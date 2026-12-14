@@ -29,11 +29,10 @@ import com.yinjue.music.R
 import com.yinjue.music.databinding.ActivityMainBinding
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.discover.DiscoverFragment
-import com.yinjue.music.ui.download.DownloadFragment
-import com.yinjue.music.ui.library.LibraryFragment
+import com.yinjue.music.ui.library.MusicHubFragment
 import com.yinjue.music.ui.mine.MineFragment
 import com.yinjue.music.ui.player.PlayerActivity
-import com.yinjue.music.ui.search.SearchFragment
+import com.yinjue.music.ui.podcast.PodcastFragment
 import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.MainThreadWatchdog
 import com.yinjue.music.util.StartupTimer
@@ -207,8 +206,8 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Tab 切换 ----------------
 
     /**
-     * 底部 6 个页签用 TabLayout 动态添加。
-     * position 与 TAB_* 常量一一对应（见 TAB_ORDER），省去 id 映射。
+     * 底部 4 个页签用 TabLayout 动态添加。
+     * position 与 TAB_* 常量一一对应，省去 id 映射。
      */
     private fun setupBottomNav() {
         TAB_ICONS.indices.forEach { i ->
@@ -269,18 +268,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun createFragment(tab: Int): Fragment = when (tab) {
-        TAB_RECOMMEND -> DiscoverFragment.newInstance(DiscoverFragment.MODE_RECOMMEND)
-        TAB_PODCAST -> DiscoverFragment.newInstance(DiscoverFragment.MODE_PODCAST)
-        TAB_DOWNLOAD -> DownloadFragment()
-        TAB_LIBRARY -> LibraryFragment()
+        TAB_PODCAST -> PodcastFragment()
+        TAB_LIBRARY -> MusicHubFragment()
         TAB_MINE -> MineFragment()
-        else -> SearchFragment()
+        else -> DiscoverFragment()
     }
 
     private fun tagOf(tab: Int): String = when (tab) {
-        TAB_RECOMMEND -> TAG_RECOMMEND
         TAB_PODCAST -> TAG_PODCAST
-        TAB_DOWNLOAD -> TAG_DOWNLOAD
         TAB_LIBRARY -> TAG_LIBRARY
         TAB_MINE -> TAG_MINE
         else -> TAG_SEARCH
@@ -417,12 +412,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        // 4 个 Tab：发现(推荐+搜索) / 播客 / 音乐库(下载+本地) / 我的
         const val TAB_SEARCH = 0
-        const val TAB_RECOMMEND = 1
-        const val TAB_PODCAST = 2
-        const val TAB_DOWNLOAD = 3
-        const val TAB_LIBRARY = 4
-        const val TAB_MINE = 5
+        const val TAB_PODCAST = 1
+        const val TAB_LIBRARY = 2
+        const val TAB_MINE = 3
         const val EXTRA_OPEN_TAB = "open_tab"
 
         private const val KEY_TAB = "cur_tab"
@@ -431,24 +425,20 @@ class MainActivity : AppCompatActivity() {
         private const val SLOW_START_MS = 3500L
 
         private const val TAG_SEARCH = "f_search"
-        private const val TAG_RECOMMEND = "f_recommend"
         private const val TAG_PODCAST = "f_podcast"
-        private const val TAG_DOWNLOAD = "f_download"
         private const val TAG_LIBRARY = "f_library"
         private const val TAG_MINE = "f_mine"
 
-        private val ALL_TAGS = listOf(
-            TAG_SEARCH, TAG_RECOMMEND, TAG_PODCAST, TAG_DOWNLOAD, TAG_LIBRARY, TAG_MINE
-        )
+        private val ALL_TAGS = listOf(TAG_SEARCH, TAG_PODCAST, TAG_LIBRARY, TAG_MINE)
 
         /** 页签图标与标题，下标即 position，与 TAB_* 常量一一对应 */
         private val TAB_ICONS = intArrayOf(
-            R.drawable.ic_search, R.drawable.ic_recommend, R.drawable.ic_podcast,
-            R.drawable.ic_download, R.drawable.ic_folder, R.drawable.ic_mine
+            R.drawable.ic_search, R.drawable.ic_podcast,
+            R.drawable.ic_folder, R.drawable.ic_mine
         )
         private val TAB_LABELS = intArrayOf(
-            R.string.tab_search, R.string.tab_recommend, R.string.tab_podcast,
-            R.string.tab_download, R.string.tab_library, R.string.tab_mine
+            R.string.tab_search, R.string.tab_podcast,
+            R.string.tab_music_hub, R.string.tab_mine
         )
     }
 }

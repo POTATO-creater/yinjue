@@ -18,10 +18,8 @@ data class DiscoverUiState(
 )
 
 /**
- * 推荐页 / 播客页共用的 ViewModel。
- *
- * 两个页面结构一样（一个列表 + 换一批），只是数据源不同，
- * 所以用 mode 区分，避免复制两份几乎一样的代码。
+ * 发现页「推荐区」的 ViewModel：每日推荐 + 新歌合并去重。
+ * 搜索区由 SearchViewModel 负责，播客有独立的 PodcastViewModel。
  */
 class DiscoverViewModel : ViewModel() {
 
@@ -34,17 +32,12 @@ class DiscoverViewModel : ViewModel() {
         job?.cancel()
         _state.value = DiscoverUiState(loading = true)
         job = viewModelScope.launch {
-            // 单个接口失败不影响整体：结果为空就标记 failed，界面显示空态
+            // 发现页推荐区：把「每日推荐」和「推荐新歌」合并，按 id 去重。
+            // 单个接口失败不影响整体：结果为空就标记 failed，界面显示空态。
             val songs = runCatching {
-                when (mode) {
-                    DiscoverFragment.MODE_PODCAST -> MusicRepository.podcasts()
-                    else -> {
-                        // 推荐页把「每日推荐」和「推荐新歌」合并，按 id 去重
-                        val daily = MusicRepository.dailyRecommend()
-                        val fresh = MusicRepository.newSongs()
-                        (daily + fresh).distinctBy { it.id }
-                    }
-                }
+                val daily = MusicRepository.dailyRecommend()
+                val fresh = MusicRepository.newSongs()
+                (daily + fresh).distinctBy { it.id }
             }.getOrNull()
 
             _state.value = if (songs.isNullOrEmpty()) {

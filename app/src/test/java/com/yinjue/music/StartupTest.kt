@@ -42,12 +42,10 @@ class StartupTest {
         // 底部导航用 TabLayout，position 与 TAB_* 常量一一对应。
         val nav = activity.findViewById<com.google.android.material.tabs.TabLayout>(R.id.bottom_nav)
         for (tab in listOf(
-            MainActivity.TAB_RECOMMEND,
-            MainActivity.TAB_PODCAST,
-            MainActivity.TAB_DOWNLOAD,
-            MainActivity.TAB_LIBRARY,
-            MainActivity.TAB_MINE,
-            MainActivity.TAB_SEARCH
+            MainActivity.TAB_SEARCH,   // 发现（推荐+搜索）
+            MainActivity.TAB_PODCAST,  // 播客
+            MainActivity.TAB_LIBRARY,  // 音乐库（下载+本地）
+            MainActivity.TAB_MINE
         )) {
             nav.getTabAt(tab)?.select()
             org.robolectric.shadows.ShadowLooper.idleMainLooper()

@@ -30,8 +30,10 @@ class LayoutTest {
         val inflater = LayoutInflater.from(ctx)
         val names = listOf(
             "activity_main", "view_mini_player", "fragment_search",
+            "fragment_discover", "fragment_podcast", "fragment_music_hub",
             "fragment_download", "fragment_library", "activity_player",
-            "item_song", "item_download", "item_library"
+            "item_song", "item_download", "item_library",
+            "item_podcast_category", "item_podcast_radio"
         )
         for (name in names) {
             val id = ctx.resources.getIdentifier(name, "layout", ctx.packageName)

@@ -6,13 +6,14 @@
     <string name="channel_playback">播放控制</string>
     <string name="channel_download">下载进度</string>
 
-    <!-- 底部导航 -->
+    <!-- 底部导航（4 项：发现含推荐+搜索、播客、音乐库含下载+本地、我的） -->
     <string name="tab_search">发现</string>
     <string name="tab_recommend">推荐</string>
     <string name="tab_podcast">播客</string>
     <string name="tab_download">下载</string>
     <string name="tab_library">本地</string>
     <string name="tab_mine">我的</string>
+    <string name="tab_music_hub">音乐库</string>
 
     <!-- 推荐 / 播客页 -->
     <string name="discover_recommend">推荐音乐</string>
@@ -21,6 +22,20 @@
     <string name="discover_recommend_tip">来自网易云 · 点歌即播，可下载到手机</string>
     <string name="discover_podcast_tip">精选电台节目 · 点开即可播放</string>
     <string name="discover_empty">暂时没有内容，点右上角换一批试试</string>
+
+    <!-- 播客全量浏览 -->
+    <string name="podcast_tip">19 个分类 · 点分类看电台，点电台看节目</string>
+    <string name="podcast_empty">这里暂时没有内容，换个分类试试</string>
+    <string name="podcast_categories_title">播客分类</string>
+    <string name="podcast_radios_title">热门电台</string>
+    <string name="podcast_programs_title">节目列表</string>
+
+    <!-- 音乐库合并页（下载 + 本地） -->
+    <string name="hub_download">下载</string>
+    <string name="hub_local">本地</string>
+
+    <!-- 通用 -->
+    <string name="action_back">返回</string>
 
     <!-- 我的 -->
     <string name="mine_title">我的</string>

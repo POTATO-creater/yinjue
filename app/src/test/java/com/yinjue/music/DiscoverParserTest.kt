@@ -52,6 +52,57 @@ class DiscoverParserTest {
     }
 
     @Test
+    fun `播客分类 解析id与图标并升级https`() {
+        val json = """{"code":200,"categories":[
+            {"id":3,"name":"情感","pic56x56Url":"http://p4.music.126.net/a.jpg"},
+            {"id":10001,"name":"有声书","pic56x56Url":"https://p3.music.126.net/b.jpg"}
+        ]}"""
+        val list = DiscoverParser.podcastCategories(json)
+        assertEquals(2, list.size)
+        assertEquals("3", list[0].id)
+        assertEquals("情感", list[0].name)
+        assertTrue(list[0].pic.startsWith("https://"))
+        assertEquals("10001", list[1].id)
+    }
+
+    @Test
+    fun `分类下电台 解析节目数`() {
+        val json = """{"code":200,"djRadios":[
+            {"id":344815055,"name":"龟龟碎碎念","picUrl":"http://p4.music.126.net/r.jpg","desc":"翻唱","programCount":12}
+        ]}"""
+        val list = DiscoverParser.podcastRadios(json)
+        assertEquals(1, list.size)
+        assertEquals("344815055", list[0].id)
+        assertEquals("龟龟碎碎念", list[0].name)
+        assertEquals(12, list[0].programCount)
+        assertTrue(list[0].pic.startsWith("https://"))
+    }
+
+    @Test
+    fun `电台节目 dj字段为字符串时也能解析作者`() {
+        // /dj/program 的 dj 是字符串，这是之前 parser 兼容两种形态的关键回归
+        val json = """{"code":200,"programs":[
+            {"name":"石家庄人","coverUrl":"http://p3.music.126.net/p.jpg","dj":"四十只烤翅","mainSong":{"id":1442398087,"name":"石家庄人"}}
+        ]}"""
+        val list = DiscoverParser.radioPrograms(json)
+        assertEquals(1, list.size)
+        assertEquals("1442398087", list[0].id)
+        assertEquals("石家庄人", list[0].title)
+        assertEquals("四十只烤翅", list[0].author)
+        assertTrue(list[0].url.contains("type=url") && list[0].url.contains("auth="))
+    }
+
+    @Test
+    fun `电台节目 dj字段为对象时取nickname`() {
+        val json = """{"code":200,"programs":[
+            {"name":"呼吸","coverUrl":"","dj":{"nickname":"黄执中"},"mainSong":{"id":3470330018,"name":"呼吸"}}
+        ]}"""
+        val list = DiscoverParser.radioPrograms(json)
+        assertEquals(1, list.size)
+        assertEquals("黄执中", list[0].author)
+    }
+
+    @Test
     fun `脏数据与异常结构 返回空列表而不抛异常`() {
         assertTrue(DiscoverParser.dailySongs("not a json").isEmpty())
         assertTrue(DiscoverParser.dailySongs("""{"code":301}""").isEmpty())
@@ -61,5 +112,9 @@ class DiscoverParserTest {
         val list = DiscoverParser.dailySongs(withBad)
         assertEquals(1, list.size)
         assertEquals("1", list[0].id)
+
+        assertTrue(DiscoverParser.podcastCategories("bad json").isEmpty())
+        assertTrue(DiscoverParser.podcastRadios("""{"djRadios":"wrong"}""").isEmpty())
+        assertTrue(DiscoverParser.radioPrograms("""{"code":301}""").isEmpty())
     }
 }
