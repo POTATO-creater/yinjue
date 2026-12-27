@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.yinjue.music.data.model.MyPlaylist
 import com.yinjue.music.data.model.PodcastCategory
 import com.yinjue.music.data.model.PodcastRadio
 import com.yinjue.music.data.model.Song
@@ -125,6 +126,45 @@ object DiscoverParser {
             lrc = AuthSigner.lrcUrl("netease", id),
             server = "netease"
         ).takeIf { it.id.isNotBlank() }
+    }
+
+    // ---------------- 歌单详情（我的歌单） ----------------
+
+    /**
+     * 网易云歌单：/playlist/detail?id=xxx → playlist{ id, name, trackCount, coverImgUrl, tracks[] }
+     * tracks[] 每项形如 { id, name, ar:[{name}], al:{picUrl} }，
+     * 转成 Song 后 url/lrc 由 AuthSigner 生成，直接接回 nxvav 播放/下载链路。
+     * 歌单不存在、没有曲目或结构异常时返回 null。
+     */
+    fun playlistDetail(json: String): MyPlaylist? {
+        val root = runCatching { JsonParser.parseString(json).asJsonObject }.getOrNull()
+            ?: return null
+        val pl = root.obj("playlist") ?: return null
+        val id = intStr(pl, "id")
+        val name = pl.str("name")
+        if (id.isBlank() || name.isBlank()) return null
+
+        val songs = parseObjects(json, "playlist", "tracks") { o ->
+            val songId = intStr(o, "id")
+            Song(
+                id = songId,
+                title = o.str("name"),
+                author = firstArtist(o, "ar"),
+                pic = https(o.obj("al")?.str("picUrl").orEmpty()),
+                url = AuthSigner.audioUrl("netease", songId),
+                lrc = AuthSigner.lrcUrl("netease", songId),
+                server = "netease"
+            ).takeIf { it.id.isNotBlank() }
+        }
+        if (songs.isEmpty()) return null
+
+        return MyPlaylist(
+            id = id,
+            name = name,
+            trackCount = pl.objInt("trackCount").takeIf { it > 0 } ?: songs.size,
+            coverUrl = https(pl.str("coverImgUrl")),
+            songs = songs
+        )
     }
 
     // ---------------- 内部工具 ----------------

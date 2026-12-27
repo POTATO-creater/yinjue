@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.yinjue.music.data.local.FileStore
+import com.yinjue.music.data.local.PlaylistStore
 import com.yinjue.music.data.local.SongStore
 import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
@@ -91,6 +92,7 @@ class App : Application() {
         step("PlayerHolder") { PlayerHolder.init(this) }
         StartupTimer.mark(StartupTrace.Stage.STEP_PLAYER)
         step("SongStore") { SongStore.init(this) }
+        step("PlaylistStore") { PlaylistStore.init(this) }
         StartupTimer.mark(StartupTrace.Stage.STEP_SONG)
         step("FileStore") { FileStore.init(this) }
         StartupTimer.mark(StartupTrace.Stage.STEP_FILE)

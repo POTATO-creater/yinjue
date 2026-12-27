@@ -1,6 +1,8 @@
 package com.yinjue.music.data.repo
 
 import com.yinjue.music.data.local.FileStore
+import com.yinjue.music.data.local.PlaylistStore
+import com.yinjue.music.data.model.MyPlaylist
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.AuthSigner
 import com.yinjue.music.data.remote.DiscoverApi
@@ -60,6 +62,16 @@ object MusicRepository {
 
     /** 某电台的节目列表（可直接播放/下载） */
     suspend fun podcastProgramsOf(rid: String) = DiscoverApi.programsOfRadio(rid)
+
+    /** 网易云歌单详情（设为我的歌单时用） */
+    suspend fun playlist(id: String) = DiscoverApi.playlistDetail(id)
+
+    /** 已设置的「我的歌单」，来自本地持久化 */
+    val myPlaylist get() = PlaylistStore.myPlaylist
+
+    fun saveMyPlaylist(playlist: MyPlaylist) = PlaylistStore.save(playlist)
+
+    fun clearMyPlaylist() = PlaylistStore.clear()
 
     /** 本地文件列表 */
     fun localTracks() = FileStore.scan()

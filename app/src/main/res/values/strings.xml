@@ -37,6 +37,29 @@
     <!-- 通用 -->
     <string name="action_back">返回</string>
 
+    <!-- 我的歌单（输入网易云歌单 ID 设为我的歌单） -->
+    <string name="mine_playlist_title">我的歌单</string>
+    <string name="mine_playlist_unset">输入网易云歌单 ID 设置</string>
+    <string name="mine_playlist_set">设置</string>
+    <string name="mine_playlist_change">更换</string>
+    <string name="playlist_dialog_title">设为我的歌单</string>
+    <string name="playlist_dialog_tip">输入网易云歌单 ID，或直接粘贴歌单链接。\n例如：3778678（热歌榜）</string>
+    <string name="playlist_dialog_hint">歌单 ID 或歌单链接</string>
+    <string name="playlist_loading">正在验证歌单…</string>
+    <string name="playlist_invalid_id">没识别出歌单 ID，检查一下输入</string>
+    <string name="playlist_not_found">没找到这个歌单，检查 ID 或歌单是否公开</string>
+    <string name="playlist_network_error">网络不太顺，稍后再试</string>
+    <string name="playlist_saved">已设为我的歌单：%1$s（%2$d 首）</string>
+    <string name="playlist_activity_title">我的歌单</string>
+    <string name="playlist_subtitle">%1$d 首 · 来自网易云</string>
+    <string name="playlist_refresh">刷新歌单</string>
+    <string name="playlist_clear">取消设置</string>
+    <string name="playlist_clear_confirm">取消后不再显示这个歌单，已下载到手机的音乐不受影响。确定吗？</string>
+    <string name="playlist_empty">歌单里暂时没有歌曲</string>
+    <string name="playlist_refreshed">已刷新：%1$d 首</string>
+    <string name="playlist_cleared">已取消我的歌单</string>
+    <string name="playlist_refresh_failed">刷新失败，仍显示上次的内容</string>
+
     <!-- 我的 -->
     <string name="mine_title">我的</string>
     <string name="mine_footer">音掘只做两件事：把歌和歌词下载到手机里，并且随时能听见。\n所有文件都存在 App 自己的目录，卸载即清理，不会乱塞你的相册。</string>

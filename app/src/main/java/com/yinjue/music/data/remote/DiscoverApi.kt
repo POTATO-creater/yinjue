@@ -1,5 +1,6 @@
 package com.yinjue.music.data.remote
 
+import com.yinjue.music.data.model.PlaylistLoadResult
 import com.yinjue.music.data.model.PodcastCategory
 import com.yinjue.music.data.model.PodcastRadio
 import com.yinjue.music.data.model.Song
@@ -71,15 +72,33 @@ object DiscoverApi {
         DiscoverParser.radioPrograms(body)
     }
 
-    private fun getText(url: String): String? = try {
+    /**
+     * 网易云歌单详情：/playlist/detail?id=xxx → 歌单元信息 + 完整曲目。
+     * 区分「歌单不存在（404）」与「网络失败」，方便界面给出准确提示。
+     */
+    suspend fun playlistDetail(id: String): PlaylistLoadResult = withContext(Dispatchers.IO) {
+        val (code, body) = getResponse("$BASE/playlist/detail?id=$id")
+        if (body == null) {
+            return@withContext if (code == 404) PlaylistLoadResult.NotFound
+            else PlaylistLoadResult.NetworkError
+        }
+        val playlist = DiscoverParser.playlistDetail(body)
+            ?: return@withContext PlaylistLoadResult.NotFound
+        PlaylistLoadResult.Ok(playlist)
+    }
+
+    private fun getText(url: String): String? = getResponse(url).second
+
+    /** 返回 HTTP 状态码与响应体；网络异常时状态码为 -1 */
+    private fun getResponse(url: String): Pair<Int, String?> = try {
         val req = Request.Builder()
             .url(url)
             .header("User-Agent", "YinJue/1.0 (Android)")
             .build()
         client.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) null else resp.body?.string()
+            resp.code to (if (resp.isSuccessful) resp.body?.string() else null)
         }
     } catch (e: Exception) {
-        null
+        -1 to null
     }
 }

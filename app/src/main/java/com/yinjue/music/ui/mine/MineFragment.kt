@@ -1,5 +1,6 @@
 package com.yinjue.music.ui.mine
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +16,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yinjue.music.BuildConfig
 import com.yinjue.music.R
+import com.yinjue.music.data.model.MyPlaylist
+import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.FragmentMineBinding
+import com.yinjue.music.ui.playlist.PlaylistActivity
+import com.yinjue.music.ui.playlist.PlaylistPicker
 import com.yinjue.music.update.ApkInstaller
 import com.yinjue.music.update.UpdateManager
 import com.yinjue.music.update.UpdateState
@@ -26,11 +31,11 @@ import java.io.File
 /**
  * 「我的」页。
  *
- * 这一版只做三件事：看版本、检查更新、清理更新缓存。
- * 歌单（输入 ID 设为我的歌单）留了位置，下一个版本放进来。
+ * 四件事：我的歌单（输入网易云歌单 ID）、看版本、检查更新、清理更新缓存。
  *
- * 更新流程的状态全部来自 [UpdateManager.state]，这个 Fragment 只做「渲染 + 转发点击」，
- * 不自己保存任何中间状态 —— 这样退到后台再回来、或者切 Tab 都不会错乱。
+ * 更新流程的状态全部来自 [UpdateManager.state]，歌单状态来自 [MusicRepository.myPlaylist]，
+ * 这个 Fragment 只做「渲染 + 转发点击」，不自己保存任何中间状态 ——
+ * 这样退到后台再回来、或者切 Tab 都不会错乱。
  */
 class MineFragment : Fragment() {
 
@@ -61,11 +66,13 @@ class MineFragment : Fragment() {
             getString(R.string.update_source_none)
         }
 
+        binding.rowPlaylist.setOnClickListener { onPlaylistRowClick() }
         binding.rowUpdate.setOnClickListener { onUpdateRowClick() }
         binding.rowClean.setOnClickListener { onCleanClick() }
         binding.rowSource.setOnClickListener { editSource() }
 
         observeState()
+        observePlaylist()
     }
 
     override fun onDestroyView() {
@@ -81,7 +88,26 @@ class MineFragment : Fragment() {
         }
     }
 
+    private fun observePlaylist() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                MusicRepository.myPlaylist.collect { renderPlaylist(it) }
+            }
+        }
+    }
+
     // ---------------- 渲染 ----------------
+
+    private fun renderPlaylist(playlist: MyPlaylist?) {
+        val b = _binding ?: return
+        if (playlist == null) {
+            b.tvPlaylistSub.text = getString(R.string.mine_playlist_unset)
+            b.tvPlaylistAction.text = getString(R.string.mine_playlist_set)
+        } else {
+            b.tvPlaylistSub.text = "${playlist.displayName} · ${playlist.songs.size} 首"
+            b.tvPlaylistAction.text = getString(R.string.mine_playlist_change)
+        }
+    }
 
     private fun render(state: UpdateState) {
         val b = _binding ?: return
@@ -143,6 +169,20 @@ class MineFragment : Fragment() {
     }
 
     // ---------------- 交互 ----------------
+
+    /**
+     * 有歌单就进歌单详情页；没有就弹窗输入 ID，设置成功后直接打开该歌单。
+     */
+    private fun onPlaylistRowClick() {
+        val current = MusicRepository.myPlaylist.value
+        if (current != null && current.songs.isNotEmpty()) {
+            startActivity(Intent(requireContext(), PlaylistActivity::class.java))
+        } else {
+            PlaylistPicker.show(requireContext(), viewLifecycleOwner) {
+                startActivity(Intent(requireContext(), PlaylistActivity::class.java))
+            }
+        }
+    }
 
     private fun onUpdateRowClick() {
         when (val s = UpdateManager.state.value) {

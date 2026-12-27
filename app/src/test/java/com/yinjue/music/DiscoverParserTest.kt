@@ -2,6 +2,8 @@ package com.yinjue.music
 
 import com.yinjue.music.data.remote.DiscoverParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -100,6 +102,40 @@ class DiscoverParserTest {
         val list = DiscoverParser.radioPrograms(json)
         assertEquals(1, list.size)
         assertEquals("黄执中", list[0].author)
+    }
+
+    @Test
+    fun `歌单详情解析出名称封面与曲目`() {
+        val json = """{"code":200,"playlist":{
+            "id":3778678,"name":"热歌榜","trackCount":2,"coverImgUrl":"http://p1.music.126.net/c.jpg",
+            "tracks":[
+                {"id":3472139655,"name":"因为你还喜欢","ar":[{"name":"知晏"}],"al":{"picUrl":"http://p4.music.126.net/a.jpg"}},
+                {"id":1442398087,"name":"石家庄人","ar":[{"name":"张三"},{"name":"李四"}],"al":{"picUrl":""}}
+            ]
+        }}"""
+        val p = DiscoverParser.playlistDetail(json)
+        assertNotNull(p)
+        p!!
+        assertEquals("3778678", p.id)
+        assertEquals("热歌榜", p.name)
+        assertEquals(2, p.trackCount)
+        assertTrue(p.coverUrl.startsWith("https://"))
+        assertEquals(2, p.songs.size)
+        assertEquals("3472139655", p.songs[0].id)
+        assertEquals("因为你还喜欢", p.songs[0].title)
+        assertEquals("知晏", p.songs[0].author)
+        assertTrue(p.songs[0].pic.startsWith("https://"))
+        assertTrue(p.songs[0].url.contains("type=url") && p.songs[0].url.contains("auth="))
+        assertEquals("张三", p.songs[1].author)
+    }
+
+    @Test
+    fun `歌单详情空或脏数据返回null`() {
+        assertNull(DiscoverParser.playlistDetail("not a json"))
+        assertNull(DiscoverParser.playlistDetail("""{"code":404,"message":"歌单不存在"}"""))
+        assertNull(DiscoverParser.playlistDetail("""{"playlist":{"id":1,"name":"空歌单","tracks":[]}}"""))
+        // 曲目里没有 id 的脏项被丢弃，全脏则视为空歌单
+        assertNull(DiscoverParser.playlistDetail("""{"playlist":{"id":1,"name":"脏","tracks":[{"name":"无id"}]}}"""))
     }
 
     @Test
