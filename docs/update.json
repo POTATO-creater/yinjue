@@ -3,7 +3,7 @@
   "versionName": "1.0.16",
   "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.16/yinjue-1.0.16.apk",
   "size": 3835713,
-  "changelog": "- fix: 修复部分机型一打开播放页即闪退（圆形封面 Outline 零尺寸、动画/协程/服务绑定异常隔离）\n- test: 新增播放页五套主题启动与切换回归测试",
+  "changelog": "- fix: v1.0.16 播放页闪退加固（Outline零尺寸/动画/协程/服务绑定异常隔离）",
   "force": false,
   "minVersionCode": 0
 }
