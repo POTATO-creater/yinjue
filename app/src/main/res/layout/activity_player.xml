@@ -127,14 +127,13 @@
                     android:layout_gravity="center"
                     android:background="@drawable/bg_vinyl">
 
-                    <!-- 圆形封面：无任何 tint，加载网络图时清除旧 tint -->
+                    <!-- 圆形封面：无任何 tint，圆形裁切由代码在布局完成后安全设置 -->
                     <ImageView
                         android:id="@+id/iv_cover"
                         android:layout_width="160dp"
                         android:layout_height="160dp"
                         android:layout_gravity="center"
                         android:background="@drawable/bg_cover_circle"
-                        android:clipToOutline="true"
                         android:contentDescription="@string/now_playing"
                         android:scaleType="centerCrop"
                         android:src="@drawable/ic_music" />

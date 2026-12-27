@@ -28,6 +28,7 @@ import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.ActivityPlayerBinding
 import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
+import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.Format
 import com.yinjue.music.util.LyricLine
 import com.yinjue.music.util.LyricParser
@@ -58,68 +59,101 @@ class PlayerActivity : AppCompatActivity() {
     private var suppressSeek = false
     private var isLyricView = false
 
-    private val spinAnimator by lazy {
-        ObjectAnimator.ofFloat(binding.vinyl, View.ROTATION, 0f, 360f).apply {
-            duration = 24000L
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = android.view.animation.LinearInterpolator()
-        }
+    /**
+     * 唱片旋转动画。
+     *
+     * 部分定制 ROM 上 ObjectAnimator 绑定 View.ROTATION 会抛异常，
+     * 这里做成「拿到就用、拿不到就静默跳过」，旋转只是锦上添花，
+     * 绝不能因为动画初始化失败把整个播放页带崩。
+     */
+    private val spinAnimator: ObjectAnimator? by lazy {
+        runCatching {
+            ObjectAnimator.ofFloat(binding.vinyl, View.ROTATION, 0f, 360f).apply {
+                duration = 24000L
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = android.view.animation.LinearInterpolator()
+            }
+        }.getOrNull()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(ThemeStore.themeStyle(this))
+        CrashHandler.markStage("播放页: setTheme")
+        runCatching { setTheme(ThemeStore.themeStyle(this)) }
         super.onCreate(savedInstanceState)
-        binding = ActivityPlayerBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        binding.rvLyric.layoutManager = LinearLayoutManager(this)
-        binding.rvLyric.adapter = lyricAdapter
-        binding.rvLyric.setOnClickListener { showCover() }
-
-        binding.btnBack.setOnClickListener { finish() }
-        binding.btnToggle.setOnClickListener { PlayerHolder.toggle() }
-        binding.btnPrev.setOnClickListener { PlayerHolder.previous() }
-        binding.btnNext.setOnClickListener { PlayerHolder.next() }
-        binding.btnFavorite.setOnClickListener { toggleFavorite() }
-        binding.btnDownload.setOnClickListener {
-            boundSong?.let { song ->
-                val added = DownloadEngine.enqueue(song)
-                Toast.makeText(
-                    this,
-                    if (added) R.string.added_to_queue else R.string.already_downloaded,
-                    Toast.LENGTH_SHORT
-                ).show()
+        CrashHandler.markStage("播放页: inflate")
+        // 真机极端情况下（内存紧张 / 资源异常）inflate 可能失败：
+        // 兜住并安全退出，绝不弹「应用已停止」。
+        binding = runCatching { ActivityPlayerBinding.inflate(layoutInflater) }.getOrNull()
+            ?: run {
+                Toast.makeText(this, R.string.now_playing, Toast.LENGTH_SHORT).show()
+                finish()
+                return
             }
-        }
-        binding.btnToggleView.setOnClickListener {
-            if (isLyricView) showCover() else showLyric()
-        }
-        binding.coverLayer.setOnClickListener { showLyric() }
-        binding.lyricLayer.setOnClickListener { showCover() }
+        setContentView(binding.root)
+        CrashHandler.markStage("播放页: 绑定控件")
 
-        setupVinylSize()
-        setupTonearmPivot()
-        setupCircleCover()
-        setupSeekBar()
-        observe()
+        runCatching {
+            binding.rvLyric.layoutManager = LinearLayoutManager(this)
+            binding.rvLyric.adapter = lyricAdapter
+            binding.rvLyric.setOnClickListener { showCover() }
+
+            binding.btnBack.setOnClickListener { finish() }
+            binding.btnToggle.setOnClickListener { safe { PlayerHolder.toggle() } }
+            binding.btnPrev.setOnClickListener { safe { PlayerHolder.previous() } }
+            binding.btnNext.setOnClickListener { safe { PlayerHolder.next() } }
+            binding.btnFavorite.setOnClickListener { safe { toggleFavorite() } }
+            binding.btnDownload.setOnClickListener {
+                safe {
+                    boundSong?.let { song ->
+                        val added = DownloadEngine.enqueue(song)
+                        Toast.makeText(
+                            this,
+                            if (added) R.string.added_to_queue else R.string.already_downloaded,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+            binding.btnToggleView.setOnClickListener {
+                safe { if (isLyricView) showCover() else showLyric() }
+            }
+            binding.coverLayer.setOnClickListener { safe { showLyric() } }
+            binding.lyricLayer.setOnClickListener { safe { showCover() } }
+        }
+
+        CrashHandler.markStage("播放页: 尺寸与动画")
+        safe { setupVinylSize() }
+        safe { setupTonearmPivot() }
+        safe { setupCircleCover() }
+        safe { setupSeekBar() }
+        CrashHandler.markStage("播放页: 观察状态")
+        safe { observe() }
+        CrashHandler.markStage("播放页: 就绪")
+    }
+
+    /** 播放页内部所有非关键操作统一兜底：出错只记日志，不升级成「应用已停止」 */
+    private inline fun safe(block: () -> Unit) {
+        runCatching(block).onFailure { CrashHandler.markStage("播放页异常: ${it.javaClass.simpleName}") }
     }
 
     /** 按可用空间把黑胶设为正方形，封面取唱片直径的 62% */
     private fun setupVinylSize() {
         binding.stage.doOnLayout {
-            val d = resources.displayMetrics.density
-            val size = min(
-                binding.stage.width - (48 * d).toInt(),
-                binding.stage.height - (84 * d).toInt()
-            ).coerceAtLeast((180 * d).toInt())
+            safe {
+                val d = resources.displayMetrics.density
+                val size = min(
+                    binding.stage.width - (48 * d).toInt(),
+                    binding.stage.height - (84 * d).toInt()
+                ).coerceAtLeast((180 * d).toInt())
 
-            binding.vinyl.layoutParams = binding.vinyl.layoutParams.apply {
-                width = size
-                height = size
-            }
-            binding.ivCover.layoutParams = binding.ivCover.layoutParams.apply {
-                width = (size * 0.62f).toInt()
-                height = (size * 0.62f).toInt()
+                binding.vinyl.layoutParams = binding.vinyl.layoutParams.apply {
+                    width = size
+                    height = size
+                }
+                binding.ivCover.layoutParams = binding.ivCover.layoutParams.apply {
+                    width = (size * 0.62f).toInt()
+                    height = (size * 0.62f).toInt()
+                }
             }
         }
     }
@@ -127,18 +161,34 @@ class PlayerActivity : AppCompatActivity() {
     /** 唱针绕顶部支点旋转，而不是绕自身中心 */
     private fun setupTonearmPivot() {
         binding.ivTonearm.doOnLayout {
-            binding.ivTonearm.pivotX = it.width * 0.67f
-            binding.ivTonearm.pivotY = it.height * 0.09f
-            updateTonearm(PlayerHolder.isPlaying.value)
+            safe {
+                binding.ivTonearm.pivotX = it.width * 0.67f
+                binding.ivTonearm.pivotY = it.height * 0.09f
+                updateTonearm(PlayerHolder.isPlaying.value)
+            }
         }
     }
 
-    /** 圆形裁切封面（API 21+，无需额外图片变换库） */
+    /**
+     * 圆形裁切封面（API 21+，无需额外图片变换库）。
+     *
+     * 关键守卫：View 尚未完成布局时 width/height 可能为 0，
+     * 部分机型上 Outline.setOval(0,0,0,0) 会抛 IllegalArgumentException，
+     * 这正是「一进播放页就崩」的高发点。尺寸为 0 时直接 setEmpty()，
+     * 等下一次布局再给出真正的圆形轮廓。
+     */
     private fun setupCircleCover() {
         binding.ivCover.clipToOutline = true
         binding.ivCover.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                outline.setOval(0, 0, view.width, view.height)
+                val w = view.width
+                val h = view.height
+                if (w <= 0 || h <= 0) {
+                    outline.setEmpty()
+                    return
+                }
+                runCatching { outline.setOval(0, 0, w, h) }
+                    .onFailure { outline.setEmpty() }
             }
         }
     }
@@ -172,39 +222,50 @@ class PlayerActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     PlayerHolder.current.collect { song ->
-                        if (song?.key != boundSong?.key) bindSong(song)
+                        safe {
+                            if (song?.key != boundSong?.key) bindSong(song)
+                        }
                     }
                 }
                 launch {
                     PlayerHolder.isPlaying.collect { playing ->
-                        binding.ivToggle.setImageResource(
-                            if (playing) R.drawable.ic_pause else R.drawable.ic_play
-                        )
-                        updateTonearm(playing)
-                        if (playing && !isLyricView) {
-                            if (!spinAnimator.isStarted) spinAnimator.start() else spinAnimator.resume()
-                        } else {
-                            spinAnimator.pause()
+                        safe {
+                            binding.ivToggle.setImageResource(
+                                if (playing) R.drawable.ic_pause else R.drawable.ic_play
+                            )
+                            updateTonearm(playing)
+                            val anim = spinAnimator
+                            if (playing && !isLyricView) {
+                                if (anim != null) {
+                                    if (!anim.isStarted) anim.start() else anim.resume()
+                                }
+                            } else {
+                                anim?.pause()
+                            }
                         }
                     }
                 }
                 launch {
                     PlayerHolder.duration.collect { duration ->
-                        binding.tvDuration.text = Format.duration(duration)
-                        binding.sbProgress.max = 1000
+                        safe {
+                            binding.tvDuration.text = Format.duration(duration)
+                            binding.sbProgress.max = 1000
+                        }
                     }
                 }
                 launch {
                     PlayerHolder.position.collect { position ->
-                        val duration = PlayerHolder.duration.value
-                        if (!suppressSeek) {
-                            val p = if (duration > 0) {
-                                (position * 1000 / duration).toInt()
-                            } else 0
-                            binding.sbProgress.progress = p.coerceIn(0, 1000)
-                            binding.tvPosition.text = Format.duration(position)
+                        safe {
+                            val duration = PlayerHolder.duration.value
+                            if (!suppressSeek) {
+                                val p = if (duration > 0) {
+                                    (position * 1000 / duration).toInt()
+                                } else 0
+                                binding.sbProgress.progress = p.coerceIn(0, 1000)
+                                binding.tvPosition.text = Format.duration(position)
+                            }
+                            highlightLyric(position)
                         }
-                        highlightLyric(position)
                     }
                 }
             }
@@ -218,6 +279,17 @@ class PlayerActivity : AppCompatActivity() {
             .start()
     }
 
+    private fun startSpin() {
+        val anim = spinAnimator ?: return
+        runCatching {
+            if (!anim.isStarted) anim.start() else anim.resume()
+        }
+    }
+
+    private fun pauseSpin() {
+        runCatching { spinAnimator?.pause() }
+    }
+
     // ---------------- 唱片 / 歌词切换 ----------------
 
     private fun showLyric() {
@@ -227,7 +299,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.lyricLayer.visibility = View.VISIBLE
         binding.songInfoBar.visibility = View.GONE
         binding.btnToggleView.setImageResource(R.drawable.ic_music)
-        spinAnimator.pause()
+        pauseSpin()
         if (lyricLines.isNotEmpty()) {
             binding.rvLyric.scrollToPosition(
                 LyricParser.indexAt(lyricLines, PlayerHolder.position.value).coerceAtLeast(0)
@@ -242,9 +314,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.coverLayer.visibility = View.VISIBLE
         binding.songInfoBar.visibility = View.VISIBLE
         binding.btnToggleView.setImageResource(R.drawable.ic_lyric)
-        if (PlayerHolder.isPlaying.value) {
-            if (!spinAnimator.isStarted) spinAnimator.start() else spinAnimator.resume()
-        }
+        if (PlayerHolder.isPlaying.value) startSpin()
     }
 
     // ---------------- 歌曲绑定 ----------------
@@ -277,30 +347,35 @@ class PlayerActivity : AppCompatActivity() {
 
     /** 封面加载：显式清除 tint，并从图片取主色做背景渐变 */
     private fun loadCover(song: Song) {
-        binding.ivCover.imageTintList = null
-        val pic = song.pic
-        if (pic.isBlank()) {
-            showCoverPlaceholder()
-            return
-        }
-
-        lifecycleScope.launch {
-            val request = ImageRequest.Builder(this@PlayerActivity)
-                .data(pic)
-                .size(512)
-                .build()
-            val drawable = runCatching { Coil.imageLoader(this@PlayerActivity).execute(request).drawable }
-                .getOrNull()
-            // 加载期间可能已经切歌，回来要校验
-            if (boundSong?.key != song.key) return@launch
-
-            if (drawable != null) {
-                binding.ivCover.setImageDrawable(drawable)
-                binding.ivCover.alpha = 0f
-                binding.ivCover.animate().alpha(1f).setDuration(200L).start()
-                (drawable as? BitmapDrawable)?.bitmap?.let { applyAmbient(it) }
-            } else {
+        safe {
+            binding.ivCover.imageTintList = null
+            val pic = song.pic
+            if (pic.isBlank()) {
                 showCoverPlaceholder()
+                return
+            }
+
+            lifecycleScope.launch {
+                safe {
+                    val request = ImageRequest.Builder(this@PlayerActivity)
+                        .data(pic)
+                        .size(512)
+                        .build()
+                    val drawable = runCatching {
+                        Coil.imageLoader(this@PlayerActivity).execute(request).drawable
+                    }.getOrNull()
+                    // 加载期间可能已经切歌或页面已销毁，回来要校验
+                    if (boundSong?.key != song.key || isFinishing || isDestroyed) return@safe
+
+                    if (drawable != null) {
+                        binding.ivCover.setImageDrawable(drawable)
+                        binding.ivCover.alpha = 0f
+                        binding.ivCover.animate().alpha(1f).setDuration(200L).start()
+                        (drawable as? BitmapDrawable)?.bitmap?.let { applyAmbient(it) }
+                    } else {
+                        showCoverPlaceholder()
+                    }
+                }
             }
         }
     }
@@ -310,52 +385,58 @@ class PlayerActivity : AppCompatActivity() {
      * 这样背景有封面的氛围，又不会盖过白色/深色文字；主题切换时兜底色也跟着换。
      */
     private fun applyAmbient(bitmap: Bitmap) {
-        val small = runCatching {
-            Bitmap.createScaledBitmap(bitmap, 16, 16, true)
-        }.getOrNull() ?: return
-        var r = 0
-        var g = 0
-        var b = 0
-        var count = 0
-        for (y in 0 until small.height) {
-            for (x in 0 until small.width) {
-                val c = small.getPixel(x, y)
-                val rr = Color.red(c)
-                val gg = Color.green(c)
-                val bb = Color.blue(c)
-                if (maxOf(rr, gg, bb) - minOf(rr, gg, bb) > 18 && maxOf(rr, gg, bb) > 40) {
-                    r += rr
-                    g += gg
-                    b += bb
-                    count++
+        safe {
+            val small = runCatching {
+                Bitmap.createScaledBitmap(bitmap, 16, 16, true)
+            }.getOrNull() ?: return
+            var r = 0
+            var g = 0
+            var b = 0
+            var count = 0
+            for (y in 0 until small.height) {
+                for (x in 0 until small.width) {
+                    val c = small.getPixel(x, y)
+                    val rr = Color.red(c)
+                    val gg = Color.green(c)
+                    val bb = Color.blue(c)
+                    if (maxOf(rr, gg, bb) - minOf(rr, gg, bb) > 18 && maxOf(rr, gg, bb) > 40) {
+                        r += rr
+                        g += gg
+                        b += bb
+                        count++
+                    }
                 }
             }
-        }
-        val base = if (count > 0) Color.rgb(r / count, g / count, b / count) else ThemeColors.accent(this)
-        val bg = ThemeColors.bg(this)
-        binding.vAmbient.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(
-                ColorUtils.blendARGB(base, bg, 0.62f),
-                ColorUtils.blendARGB(base, bg, 0.90f)
+            val base = if (count > 0) Color.rgb(r / count, g / count, b / count) else ThemeColors.accent(this)
+            val bg = ThemeColors.bg(this)
+            binding.vAmbient.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    ColorUtils.blendARGB(base, bg, 0.62f),
+                    ColorUtils.blendARGB(base, bg, 0.90f)
+                )
             )
-        )
+        }
     }
 
     private fun loadLyric(song: Song) {
-        lyricLines = emptyList()
-        lyricAdapter.submit(emptyList())
-        binding.tvNoLyric.visibility = View.GONE
+        safe {
+            lyricLines = emptyList()
+            lyricAdapter.submit(emptyList())
+            binding.tvNoLyric.visibility = View.GONE
 
-        lifecycleScope.launch {
-            val text = runCatching { MusicRepository.lyricText(song) }.getOrNull()
-            // 加载期间可能已经切歌，回来要校验
-            if (boundSong?.key != song.key) return@launch
+            lifecycleScope.launch {
+                safe {
+                    val text = runCatching { MusicRepository.lyricText(song) }.getOrNull()
+                    // 加载期间可能已经切歌或页面已销毁，回来要校验
+                    if (boundSong?.key != song.key || isFinishing || isDestroyed) return@safe
 
-            val parsed = LyricParser.parse(text)
-            lyricLines = parsed
-            lyricAdapter.submit(parsed)
-            binding.tvNoLyric.visibility = if (parsed.isEmpty()) View.VISIBLE else View.GONE
+                    val parsed = LyricParser.parse(text)
+                    lyricLines = parsed
+                    lyricAdapter.submit(parsed)
+                    binding.tvNoLyric.visibility = if (parsed.isEmpty()) View.VISIBLE else View.GONE
+                }
+            }
         }
     }
 
@@ -389,7 +470,8 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        runCatching { spinAnimator.cancel() }
+        pauseSpin()
+        runCatching { spinAnimator?.cancel() }
         super.onDestroy()
     }
 }

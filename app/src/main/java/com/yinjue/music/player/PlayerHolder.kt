@@ -73,8 +73,12 @@ object PlayerHolder {
         val ctx = appContext ?: return
         if (controller != null) return
 
-        val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))
-        val future = MediaController.Builder(ctx, token).buildAsync()
+        // 控制器绑定是跨进程 IPC，某些 ROM / 服务异常时 buildAsync 可能抛异常。
+        // 兜住它：最多是「这次播放没连上」，绝不能升级成「应用已停止」。
+        val future = runCatching {
+            val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))
+            MediaController.Builder(ctx, token).buildAsync()
+        }.getOrNull() ?: return
 
         future.addListener({
             val c = runCatching { future.get() }.getOrNull() ?: return@addListener
