@@ -1,9 +1,9 @@
 {
-  "versionCode": 14,
-  "versionName": "1.0.13",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.13/yinjue-1.0.13.apk",
-  "size": 3781411,
-  "changelog": "- feat: v1.0.13 Tab合并为4个 + 播客全量浏览(分类/电台/节目)",
+  "versionCode": 15,
+  "versionName": "1.0.14",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.14/yinjue-1.0.14.apk",
+  "size": 3807164,
+  "changelog": "- feat: v1.0.14 输入网易云歌单ID设为我的歌单 + 歌单详情页",
   "force": false,
   "minVersionCode": 0
 }
