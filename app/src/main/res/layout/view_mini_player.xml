@@ -3,7 +3,7 @@
     android:id="@+id/mini_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/surface"
+    android:background="?attr/yinSurface"
     android:orientation="vertical"
     android:visibility="gone">
 
@@ -15,8 +15,8 @@
         android:layout_height="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressTint="@color/red"
-        android:progressBackgroundTint="@color/surface2" />
+        android:progressTint="?attr/yinAccent"
+        android:progressBackgroundTint="?attr/yinSurface2" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,8 +36,7 @@
             android:contentDescription="@string/now_playing"
             android:padding="10dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_music"
-            app:tint="@color/text_dim" />
+            android:src="@drawable/ic_music" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -75,7 +74,7 @@
             android:contentDescription="@string/action_play"
             android:padding="10dp"
             android:src="@drawable/ic_play"
-            app:tint="@color/text_primary" />
+            app:tint="?attr/yinTextPrimary" />
 
         <ImageButton
             android:id="@+id/mini_next"
@@ -85,6 +84,6 @@
             android:contentDescription="@string/action_play"
             android:padding="10dp"
             android:src="@drawable/ic_more"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
     </LinearLayout>
 </LinearLayout>

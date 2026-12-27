@@ -21,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/discover_recommend"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/yinTextPrimary"
             android:textSize="19sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:contentDescription="@string/discover_refresh"
             android:padding="8dp"
             android:src="@drawable/ic_sort"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/yinTextSecondary" />
     </LinearLayout>
 
     <!-- 搜索入口：搜到的结果显示在下方同一列表，清空后回到推荐 -->
@@ -61,7 +61,7 @@
             android:layout_height="18dp"
             android:contentDescription="@string/hint_search"
             android:src="@drawable/ic_search"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
 
         <EditText
             android:id="@+id/et_search"
@@ -77,8 +77,8 @@
             android:maxLines="1"
             android:paddingTop="7dp"
             android:paddingBottom="7dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_dim"
+            android:textColor="?attr/yinTextPrimary"
+            android:textColorHint="?attr/yinTextDim"
             android:textSize="14sp" />
 
         <ImageButton
@@ -90,7 +90,7 @@
             android:padding="9dp"
             android:src="@drawable/ic_clean"
             android:visibility="gone"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
 
         <ImageButton
             android:id="@+id/btn_search"
@@ -100,7 +100,7 @@
             android:contentDescription="@string/hint_search"
             android:padding="9dp"
             android:src="@drawable/ic_search"
-            app:tint="@color/red" />
+            app:tint="?attr/yinAccent" />
     </LinearLayout>
 
     <TextView
@@ -110,7 +110,7 @@
         android:paddingStart="16dp"
         android:paddingBottom="8dp"
         android:text="@string/discover_recommend_tip"
-        android:textColor="@color/text_dim"
+        android:textColor="?attr/yinTextDim"
         android:textSize="11sp" />
 
     <FrameLayout
@@ -140,7 +140,7 @@
                 android:layout_height="46dp"
                 android:contentDescription="@string/discover_recommend"
                 android:src="@drawable/ic_cloud"
-                app:tint="@color/text_dim" />
+                app:tint="?attr/yinTextDim" />
 
             <TextView
                 android:id="@+id/tv_empty"
@@ -149,7 +149,7 @@
                 android:layout_marginTop="14dp"
                 android:gravity="center"
                 android:text="@string/discover_empty"
-                android:textColor="@color/text_dim"
+                android:textColor="?attr/yinTextDim"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -158,7 +158,7 @@
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:layout_gravity="center"
-            android:indeterminateTint="@color/red"
+            android:indeterminateTint="?attr/yinAccent"
             android:visibility="gone" />
     </FrameLayout>
 

@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center"
-    android:lineSpacingExtra="4dp"
+    android:lineSpacingExtra="5dp"
     android:paddingStart="24dp"
-    android:paddingTop="7dp"
+    android:paddingTop="9dp"
     android:paddingEnd="24dp"
-    android:paddingBottom="7dp"
-    android:textColor="@color/text_dim"
-    android:textSize="13sp" />
+    android:paddingBottom="9dp"
+    android:textColor="?attr/yinTextDim"
+    android:textSize="15sp" />

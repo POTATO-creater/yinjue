@@ -21,7 +21,7 @@
             android:layout_gravity="center"
             android:contentDescription="@string/action_play"
             android:src="@drawable/ic_music"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
 
         <ImageView
             android:id="@+id/iv_cover"
@@ -59,7 +59,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:textColor="@color/orange"
+                android:textColor="?attr/yinOrange"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -80,8 +80,8 @@
             android:layout_marginTop="8dp"
             android:max="100"
             android:progress="0"
-            android:progressBackgroundTint="@color/surface2"
-            android:progressTint="@color/orange" />
+            android:progressBackgroundTint="?attr/yinSurface2"
+            android:progressTint="?attr/yinOrange" />
 
         <TextView
             android:id="@+id/tv_meta"
@@ -90,7 +90,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_dim"
+            android:textColor="?attr/yinTextDim"
             android:textSize="9sp" />
     </LinearLayout>
 
@@ -103,6 +103,6 @@
         android:contentDescription="@string/action_pause_all"
         android:padding="10dp"
         android:src="@drawable/ic_pause"
-        app:tint="@color/text_secondary" />
+        app:tint="?attr/yinTextSecondary" />
 
 </LinearLayout>

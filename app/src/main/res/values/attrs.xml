@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        音掘的语义颜色属性。
+        布局与代码统一引用 ?attr/yin*，而不是写死 @color/xxx，
+        这样切换配色（暗色/明亮/蓝/绿/红）时只需换一套 Theme，所有界面同步生效。
+    -->
+    <declare-styleable name="YinJueTheme">
+        <attr name="yinBg" format="color" />
+        <attr name="yinSurface" format="color" />
+        <attr name="yinSurface2" format="color" />
+        <attr name="yinLine" format="color" />
+        <attr name="yinLine2" format="color" />
+        <attr name="yinTextPrimary" format="color" />
+        <attr name="yinTextSecondary" format="color" />
+        <attr name="yinTextDim" format="color" />
+        <attr name="yinAccent" format="color" />
+        <attr name="yinOrange" format="color" />
+        <attr name="yinGreen" format="color" />
+        <attr name="yinGold" format="color" />
+        <attr name="yinTrack" format="color" />
+        <attr name="yinLauncherBg" format="color" />
+        <attr name="yinLight" format="boolean" />
+    </declare-styleable>
+</resources>

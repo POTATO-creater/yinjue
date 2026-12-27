@@ -5,7 +5,6 @@ import android.content.DialogInterface
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -14,6 +13,7 @@ import com.yinjue.music.data.model.MyPlaylist
 import com.yinjue.music.data.model.PlaylistLoadResult
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.util.PlaylistId
+import com.yinjue.music.util.ThemeColors
 import kotlinx.coroutines.launch
 
 /**
@@ -36,8 +36,8 @@ object PlaylistPicker {
             hint = context.getString(R.string.playlist_dialog_hint)
             isSingleLine = true
             textSize = 14f
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            setHintTextColor(ContextCompat.getColor(context, R.color.text_dim))
+            setTextColor(ThemeColors.textPrimary(context))
+            setHintTextColor(ThemeColors.textDim(context))
             setPadding(pad, pad / 2, pad, pad / 2)
         }
         val wrapper = FrameLayout(context).apply {

@@ -20,6 +20,7 @@ import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.search.SongAdapter
+import com.yinjue.music.util.ThemeStore
 import kotlinx.coroutines.launch
 
 /**
@@ -37,6 +38,7 @@ class PlaylistActivity : AppCompatActivity() {
     private lateinit var adapter: SongAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(ThemeStore.themeStyle(this))
         super.onCreate(savedInstanceState)
         binding = ActivityPlaylistBinding.inflate(layoutInflater)
         setContentView(binding.root)

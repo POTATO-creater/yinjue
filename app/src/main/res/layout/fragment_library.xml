@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/library_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/yinTextPrimary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -32,7 +32,7 @@
             android:contentDescription="@string/library_title"
             android:padding="10dp"
             android:src="@drawable/ic_sort"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/yinTextSecondary" />
     </LinearLayout>
 
     <!-- 存储用量：分色条 -->
@@ -47,7 +47,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="8dp"
-            android:background="@color/surface2"
+            android:background="?attr/yinSurface2"
             android:orientation="horizontal">
 
             <View
@@ -55,14 +55,14 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@color/red" />
+                android:background="?attr/yinAccent" />
 
             <View
                 android:id="@+id/bar_lyric"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@color/orange" />
+                android:background="?attr/yinOrange" />
         </LinearLayout>
 
         <LinearLayout
@@ -76,14 +76,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/yinTextSecondary"
                 android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/tv_legend"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_dim"
+                android:textColor="?attr/yinTextDim"
                 android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
@@ -146,7 +146,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/line" />
+        android:background="?attr/yinLine" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -168,7 +168,7 @@
             android:gravity="center"
             android:padding="32dp"
             android:text="@string/library_empty"
-            android:textColor="@color/text_dim"
+            android:textColor="?attr/yinTextDim"
             android:textSize="12sp"
             android:visibility="gone" />
     </FrameLayout>
@@ -178,7 +178,7 @@
         android:id="@+id/bulk_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="?attr/yinSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -192,7 +192,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/yinTextSecondary"
             android:textSize="11sp" />
 
         <TextView
@@ -205,7 +205,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="8dp"
             android:text="@string/action_cancel"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/yinTextSecondary"
             android:textSize="12sp" />
 
         <TextView
@@ -218,7 +218,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="8dp"
             android:text="@string/action_delete"
-            android:textColor="@color/red"
+            android:textColor="?attr/yinAccent"
             android:textSize="12sp" />
     </LinearLayout>
 

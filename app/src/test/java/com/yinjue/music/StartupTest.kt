@@ -2,6 +2,7 @@ package com.yinjue.music
 
 import androidx.test.core.app.ApplicationProvider
 import com.yinjue.music.ui.MainActivity
+import com.yinjue.music.ui.player.PlayerActivity
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -31,6 +32,14 @@ class StartupTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
         check(!activity.isFinishing) { "MainActivity 启动后立即结束了" }
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun playerActivityStartsWithoutSong() {
+        val controller = Robolectric.buildActivity(PlayerActivity::class.java).setup()
+        val activity = controller.get()
+        check(!activity.isFinishing) { "PlayerActivity 启动后立即结束了" }
         controller.pause().stop().destroy()
     }
 

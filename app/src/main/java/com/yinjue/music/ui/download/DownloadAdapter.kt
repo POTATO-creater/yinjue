@@ -12,6 +12,7 @@ import com.yinjue.music.data.model.DownloadState
 import com.yinjue.music.data.model.DownloadTask
 import com.yinjue.music.databinding.ItemDownloadBinding
 import com.yinjue.music.util.Format
+import com.yinjue.music.util.ThemeColors
 
 /** 下载任务列表 */
 class DownloadAdapter(
@@ -45,7 +46,7 @@ class DownloadAdapter(
         when (task.state) {
             DownloadState.DOWNLOADING -> {
                 b.tvPct.text = "${task.progress}%"
-                b.tvPct.setTextColor(0xFFE39A3B.toInt())
+                b.tvPct.setTextColor(ThemeColors.orange(ctx))
                 b.pbItem.visibility = View.VISIBLE
                 b.pbItem.progress = task.progress
                 val speed = if (task.speed > 0) " · ${Format.speed(task.speed)}" else ""
@@ -56,7 +57,7 @@ class DownloadAdapter(
 
             DownloadState.QUEUED -> {
                 b.tvPct.text = ctx.getString(R.string.state_waiting)
-                b.tvPct.setTextColor(0xFF6B625B.toInt())
+                b.tvPct.setTextColor(ThemeColors.textDim(ctx))
                 b.pbItem.visibility = View.VISIBLE
                 b.pbItem.progress = 0
                 b.tvMeta.text = ctx.getString(R.string.state_queued)
@@ -66,7 +67,7 @@ class DownloadAdapter(
 
             DownloadState.PAUSED -> {
                 b.tvPct.text = ctx.getString(R.string.state_paused)
-                b.tvPct.setTextColor(0xFF9C928A.toInt())
+                b.tvPct.setTextColor(ThemeColors.textSecondary(ctx))
                 b.pbItem.visibility = View.VISIBLE
                 b.pbItem.progress = task.progress
                 b.tvMeta.text = "${Format.size(task.downloaded)} / ${Format.size(task.total)}"
@@ -76,7 +77,7 @@ class DownloadAdapter(
 
             DownloadState.FAILED -> {
                 b.tvPct.text = ctx.getString(R.string.state_failed)
-                b.tvPct.setTextColor(0xFFD8493C.toInt())
+                b.tvPct.setTextColor(ThemeColors.accent(ctx))
                 b.pbItem.visibility = View.VISIBLE
                 b.pbItem.progress = task.progress
                 b.tvMeta.text = task.error ?: ctx.getString(R.string.state_failed)

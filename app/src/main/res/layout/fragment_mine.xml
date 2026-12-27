@@ -7,7 +7,7 @@
 <ScrollView xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/yinBg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -24,7 +24,7 @@
             android:paddingEnd="16dp"
             android:paddingBottom="10dp"
             android:text="@string/mine_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/yinTextPrimary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -46,7 +46,7 @@
                 android:contentDescription="@string/app_name"
                 android:padding="12dp"
                 android:src="@drawable/ic_music"
-                app:tint="@color/red" />
+                app:tint="?attr/yinAccent" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -59,7 +59,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/app_name"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/yinTextPrimary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -68,7 +68,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/yinTextSecondary"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -76,7 +76,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/line" />
+            android:background="?attr/yinLine" />
 
         <!-- 我的歌单：输入网易云歌单 ID 设为我的歌单 -->
         <LinearLayout
@@ -97,7 +97,7 @@
                 android:layout_height="19dp"
                 android:contentDescription="@string/mine_playlist_title"
                 android:src="@drawable/ic_playlist"
-                app:tint="@color/text_secondary" />
+                app:tint="?attr/yinTextSecondary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -110,7 +110,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/mine_playlist_title"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/yinTextPrimary"
                     android:textSize="13.5sp" />
 
                 <TextView
@@ -121,7 +121,7 @@
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:text="@string/mine_playlist_unset"
-                    android:textColor="@color/text_dim"
+                    android:textColor="?attr/yinTextDim"
                     android:textSize="10.5sp" />
             </LinearLayout>
 
@@ -131,14 +131,131 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/mine_playlist_set"
-                android:textColor="@color/red"
+                android:textColor="?attr/yinAccent"
                 android:textSize="11.5sp" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/line" />
+            android:background="?attr/yinLine" />
+
+        <!-- 配色：暗色/明亮/蓝/绿/红 五套主题 -->
+        <LinearLayout
+            android:id="@+id/row_theme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:contentDescription="@string/mine_theme_title"
+                android:src="@drawable/ic_palette"
+                app:tint="?attr/yinTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mine_theme_title"
+                    android:textColor="?attr/yinTextPrimary"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_theme_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/mine_theme_dark"
+                    android:textColor="?attr/yinTextDim"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/v_theme_swatch"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_swatch" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
+
+        <!-- 下载线路：GitHub 直连 / gh-proxy 中转 -->
+        <LinearLayout
+            android:id="@+id/row_route"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:contentDescription="@string/mine_route_title"
+                android:src="@drawable/ic_cloud"
+                app:tint="?attr/yinTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mine_route_title"
+                    android:textColor="?attr/yinTextPrimary"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_route_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/mine_route_tip"
+                    android:textColor="?attr/yinTextDim"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_route_action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="?attr/yinAccent"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
 
         <!-- 检查更新 -->
         <LinearLayout
@@ -159,7 +276,7 @@
                 android:layout_height="19dp"
                 android:contentDescription="@string/update_title"
                 android:src="@drawable/ic_update"
-                app:tint="@color/text_secondary" />
+                app:tint="?attr/yinTextSecondary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -172,7 +289,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/update_title"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/yinTextPrimary"
                     android:textSize="13.5sp" />
 
                 <TextView
@@ -180,7 +297,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:textColor="@color/text_dim"
+                    android:textColor="?attr/yinTextDim"
                     android:textSize="10.5sp" />
             </LinearLayout>
 
@@ -188,7 +305,7 @@
                 android:id="@+id/tv_update_action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/red"
+                android:textColor="?attr/yinAccent"
                 android:textSize="11.5sp" />
         </LinearLayout>
 
@@ -200,14 +317,14 @@
             android:layout_height="2dp"
             android:max="100"
             android:progress="0"
-            android:progressTint="@color/red"
-            android:progressBackgroundTint="@color/track"
+            android:progressTint="?attr/yinAccent"
+            android:progressBackgroundTint="?attr/yinTrack"
             android:visibility="gone" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/line" />
+            android:background="?attr/yinLine" />
 
         <!-- 清理更新缓存 -->
         <LinearLayout
@@ -228,7 +345,7 @@
                 android:layout_height="19dp"
                 android:contentDescription="@string/update_clean_title"
                 android:src="@drawable/ic_clean"
-                app:tint="@color/text_secondary" />
+                app:tint="?attr/yinTextSecondary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -241,7 +358,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/update_clean_title"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/yinTextPrimary"
                     android:textSize="13.5sp" />
 
                 <TextView
@@ -249,7 +366,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:textColor="@color/text_dim"
+                    android:textColor="?attr/yinTextDim"
                     android:textSize="10.5sp" />
             </LinearLayout>
         </LinearLayout>
@@ -257,7 +374,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/line" />
+            android:background="?attr/yinLine" />
 
         <!-- 更新源：让人知道「检查更新」到底在查哪里；点一下可以自己填地址 -->
         <LinearLayout
@@ -278,7 +395,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/update_source_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/yinTextPrimary"
                 android:textSize="13.5sp" />
 
             <TextView
@@ -290,14 +407,14 @@
                 android:ellipsize="middle"
                 android:gravity="end"
                 android:singleLine="true"
-                android:textColor="@color/text_dim"
+                android:textColor="?attr/yinTextDim"
                 android:textSize="10.5sp" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/line" />
+            android:background="?attr/yinLine" />
 
         <TextView
             android:layout_width="match_parent"
@@ -308,7 +425,7 @@
             android:paddingEnd="16dp"
             android:paddingBottom="24dp"
             android:text="@string/mine_footer"
-            android:textColor="@color/text_dim"
+            android:textColor="?attr/yinTextDim"
             android:textSize="10sp" />
 
     </LinearLayout>

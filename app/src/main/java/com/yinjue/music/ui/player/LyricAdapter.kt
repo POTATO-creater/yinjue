@@ -7,9 +7,12 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yinjue.music.R
 import com.yinjue.music.util.LyricLine
+import com.yinjue.music.util.ThemeColors
 
-/** 歌词列表：当前行高亮、放大 */
-class LyricAdapter : RecyclerView.Adapter<LyricAdapter.VH>() {
+/** 歌词列表：当前行高亮放大，颜色跟随当前主题；点任意一行通知外层切回唱片 */
+class LyricAdapter(
+    private val onLineClick: (() -> Unit)? = null
+) : RecyclerView.Adapter<LyricAdapter.VH>() {
 
     private var lines: List<LyricLine> = emptyList()
     private var current = -1
@@ -46,8 +49,11 @@ class LyricAdapter : RecyclerView.Adapter<LyricAdapter.VH>() {
         tv.text = line.text
 
         val active = position == current
-        tv.setTextColor(if (active) 0xFFF0EAE4.toInt() else 0xFF6B625B.toInt())
-        tv.textSize = if (active) 16f else 13f
+        tv.setTextColor(
+            if (active) ThemeColors.textPrimary(tv.context) else ThemeColors.textDim(tv.context)
+        )
+        tv.textSize = if (active) 18f else 15f
         tv.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+        tv.setOnClickListener { onLineClick?.invoke() }
     }
 }

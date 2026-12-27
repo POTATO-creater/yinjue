@@ -41,7 +41,7 @@
             android:layout_gravity="center"
             android:contentDescription="@string/action_play"
             android:src="@drawable/ic_music"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
 
         <ImageView
             android:id="@+id/iv_cover"
@@ -84,7 +84,7 @@
                 android:paddingEnd="4dp"
                 android:paddingBottom="1dp"
                 android:text="@string/tag_sq"
-                android:textColor="@color/gold"
+                android:textColor="?attr/yinGold"
                 android:textSize="8sp"
                 android:textStyle="bold" />
 
@@ -95,7 +95,7 @@
                 android:layout_marginStart="5dp"
                 android:contentDescription="@string/lrc_ready"
                 android:src="@drawable/ic_check"
-                app:tint="@color/green" />
+                app:tint="?attr/yinGreen" />
         </LinearLayout>
 
         <TextView
@@ -117,6 +117,6 @@
         android:contentDescription="@string/action_delete"
         android:padding="9dp"
         android:src="@drawable/ic_more"
-        app:tint="@color/text_dim" />
+        app:tint="?attr/yinTextDim" />
 
 </LinearLayout>

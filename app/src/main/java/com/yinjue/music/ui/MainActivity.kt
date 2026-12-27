@@ -3,6 +3,7 @@ package com.yinjue.music.ui
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
@@ -37,6 +38,8 @@ import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.MainThreadWatchdog
 import com.yinjue.music.util.StartupTimer
 import com.yinjue.music.util.StartupTrace
+import com.yinjue.music.util.ThemeColors
+import com.yinjue.music.util.ThemeStore
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -63,10 +66,17 @@ class MainActivity : AppCompatActivity() {
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        // 冷启动窗口背景按用户保存的配色来，避免明亮/蓝/绿/红主题下第一帧闪暗色。
+        // 这里只 setTheme，不做任何耗时操作（见地图指引第 10 节）。
+        runCatching { setTheme(ThemeStore.launchStyle(newBase)) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        // 必须在 super.onCreate 之前：清单里给 MainActivity 挂的是 Theme.YinJue.Launch
-        // （只有 windowBackground 不同），这里切回正常主题，否则整个界面都停在启动页样式。
-        setTheme(R.style.Theme_YinJue)
+        // 必须在 super.onCreate 之前：清单里给 MainActivity 挂的是启动主题，
+        // 这里切回用户所选配色的正常主题，否则整个界面都停在启动页样式。
+        setTheme(ThemeStore.themeStyle(this))
 
         CrashHandler.markStage("MainActivity.super.onCreate")
         StartupTimer.mark(StartupTrace.Stage.ACTIVITY_START)
@@ -307,6 +317,7 @@ class MainActivity : AppCompatActivity() {
                             mini.miniTitle.text = song.displayTitle
                             mini.miniArtist.text = song.displayAuthor
                             if (song.pic.isNotBlank()) {
+                                mini.miniCover.imageTintList = null
                                 mini.miniCover.setPadding(0, 0, 0, 0)
                                 mini.miniCover.load(song.pic) {
                                     crossfade(180)
@@ -316,6 +327,8 @@ class MainActivity : AppCompatActivity() {
                             } else {
                                 val pad = (10 * resources.displayMetrics.density).toInt()
                                 mini.miniCover.setPadding(pad, pad, pad, pad)
+                                mini.miniCover.imageTintList =
+                                    ThemeColors.stateList(this@MainActivity, R.attr.yinTextDim)
                                 mini.miniCover.setImageResource(R.drawable.ic_music)
                             }
                         }
@@ -386,7 +399,7 @@ class MainActivity : AppCompatActivity() {
             textSize = 10f
             typeface = Typeface.MONOSPACE
             setTextIsSelectable(true)
-            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+            setTextColor(ThemeColors.textSecondary(context))
             setPadding(pad, pad, pad, pad)
         }
         val scroll = ScrollView(this).apply {

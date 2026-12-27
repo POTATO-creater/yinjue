@@ -11,6 +11,7 @@ import com.yinjue.music.R
 import com.yinjue.music.data.local.LocalTrack
 import com.yinjue.music.databinding.ItemLibraryBinding
 import com.yinjue.music.util.Format
+import com.yinjue.music.util.ThemeColors
 
 /**
  * 列表行数据：把「是否选中」「是否多选模式」一起塞进列表项，
@@ -53,7 +54,7 @@ class LibraryAdapter(
             if (isSq) R.drawable.bg_tag_sq else R.drawable.bg_tag_hq
         )
         b.tvTag.setTextColor(
-            if (isSq) 0xFFD9A75A.toInt() else 0xFF9C928A.toInt()
+            if (isSq) ThemeColors.gold(b.root.context) else ThemeColors.textSecondary(b.root.context)
         )
 
         b.ivLrc.visibility = if (track.hasLrc) View.VISIBLE else View.GONE

@@ -1,14 +1,17 @@
 package com.yinjue.music.ui.mine
 
+import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,14 +20,18 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yinjue.music.BuildConfig
 import com.yinjue.music.R
 import com.yinjue.music.data.model.MyPlaylist
+import com.yinjue.music.data.model.UpdateInfo
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.FragmentMineBinding
 import com.yinjue.music.ui.playlist.PlaylistActivity
 import com.yinjue.music.ui.playlist.PlaylistPicker
 import com.yinjue.music.update.ApkInstaller
 import com.yinjue.music.update.UpdateManager
+import com.yinjue.music.update.UpdateRoute
 import com.yinjue.music.update.UpdateState
 import com.yinjue.music.util.Format
+import com.yinjue.music.util.ThemeColors
+import com.yinjue.music.util.ThemeStore
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -67,9 +74,14 @@ class MineFragment : Fragment() {
         }
 
         binding.rowPlaylist.setOnClickListener { onPlaylistRowClick() }
+        binding.rowTheme.setOnClickListener { chooseTheme() }
+        binding.rowRoute.setOnClickListener { toggleRoute() }
         binding.rowUpdate.setOnClickListener { onUpdateRowClick() }
         binding.rowClean.setOnClickListener { onCleanClick() }
         binding.rowSource.setOnClickListener { editSource() }
+
+        binding.tvThemeSub.text = ThemeStore.labelOf(requireContext())
+        refreshRoute()
 
         observeState()
         observePlaylist()
@@ -195,25 +207,102 @@ class MineFragment : Fragment() {
 
     private fun confirmDownload(state: UpdateState.Available) {
         val info = state.info
+        val ctx = requireContext()
         val body = getString(
             R.string.update_dialog_body,
             info.changelog.ifBlank { "——" },
             info.sizeText()
         )
 
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(ctx)
             .setTitle(getString(R.string.update_dialog_title, info.versionName))
             .setMessage(body)
+            .setView(buildRouteSelector(ctx, info))
             .setPositiveButton(R.string.update_dialog_download) { _, _ ->
                 // 先确认有安装权限再下载，省得下完几十兆才发现装不了
-                if (ApkInstaller.canInstall(requireContext())) {
-                    UpdateManager.download(requireContext(), info)
+                if (ApkInstaller.canInstall(ctx)) {
+                    UpdateManager.download(ctx, info)
                 } else {
                     askInstallPermission()
                 }
             }
             .setNegativeButton(R.string.update_dialog_later) { _, _ -> UpdateManager.dismiss() }
             .show()
+    }
+
+    /**
+     * 更新弹窗里的线路切换条：GitHub 直连 / gh-proxy 中转，
+     * 同时把「最终下载地址」显示出来，点了哪个一目了然。
+     * 自定义源（非 GitHub Release）不显示切换条，保持原有行为。
+     */
+    private fun buildRouteSelector(ctx: Context, info: UpdateInfo): View {
+        val d = resources.displayMetrics.density
+        val pad = (16 * d).toInt()
+        val gap = (8 * d).toInt()
+
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, gap, pad, 0)
+        }
+        val label = TextView(ctx).apply {
+            text = getString(R.string.update_route_title)
+            textSize = 11.5f
+            setTextColor(ThemeColors.textSecondary(ctx))
+        }
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, gap / 2, 0, 0)
+        }
+        val btnDirect = TextView(ctx).apply {
+            text = getString(R.string.mine_route_direct)
+            gravity = android.view.Gravity.CENTER
+            textSize = 11.5f
+            setPadding(0, (7 * d).toInt(), 0, (7 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val btnProxy = TextView(ctx).apply {
+            text = getString(R.string.mine_route_proxy)
+            gravity = android.view.Gravity.CENTER
+            textSize = 11.5f
+            setPadding(0, (7 * d).toInt(), 0, (7 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setMarginStartCompat(gap)
+        }
+        val urlView = TextView(ctx).apply {
+            textSize = 9.5f
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+            setTextColor(ThemeColors.textDim(ctx))
+            setPadding(0, gap, 0, 0)
+        }
+
+        fun select(route: String) {
+            UpdateRoute.set(ctx, route)
+            val isDirect = route == UpdateRoute.DIRECT
+            btnDirect.setBackgroundResource(
+                if (isDirect) R.drawable.bg_check_on else R.drawable.bg_check_off
+            )
+            btnProxy.setBackgroundResource(
+                if (!isDirect) R.drawable.bg_check_on else R.drawable.bg_check_off
+            )
+            btnDirect.setTextColor(if (isDirect) Color.WHITE else ThemeColors.textSecondary(ctx))
+            btnProxy.setTextColor(if (!isDirect) Color.WHITE else ThemeColors.textSecondary(ctx))
+            urlView.text = UpdateRoute.resolve(ctx, info.url)
+        }
+
+        btnDirect.setOnClickListener { select(UpdateRoute.DIRECT) }
+        btnProxy.setOnClickListener { select(UpdateRoute.PROXY) }
+        bar.addView(btnDirect)
+        bar.addView(btnProxy)
+        root.addView(label)
+        root.addView(bar)
+        root.addView(urlView)
+        select(UpdateRoute.current(ctx))
+        return root
+    }
+
+    private fun TextView.setMarginStartCompat(px: Int) {
+        (layoutParams as? LinearLayout.LayoutParams)?.marginStart = px
     }
 
     private fun install(file: File) {
@@ -250,6 +339,56 @@ class MineFragment : Fragment() {
         Toast.makeText(ctx, R.string.update_clean_done, Toast.LENGTH_SHORT).show()
     }
 
+    // ---------------- 配色与下载线路 ----------------
+
+    /** 选配色后 recreate：所有 Activity 都会走 attachBaseContext → onCreate 应用新主题 */
+    private fun chooseTheme() {
+        val ctx = context ?: return
+        val options = ThemeStore.options
+        val checked = options.indexOfFirst { it.id == ThemeStore.current(ctx) }.coerceAtLeast(0)
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.mine_theme_dialog_title)
+            .setSingleChoiceItems(
+                options.map { it.label }.toTypedArray(),
+                checked
+            ) { dialog, which ->
+                val option = options[which]
+                ThemeStore.set(ctx, option.id)
+                dialog.dismiss()
+                Toast.makeText(ctx, R.string.mine_theme_saved, Toast.LENGTH_SHORT).show()
+                activity?.recreate()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun toggleRoute() {
+        val ctx = context ?: return
+        val next = if (UpdateRoute.current(ctx) == UpdateRoute.DIRECT) {
+            UpdateRoute.PROXY
+        } else {
+            UpdateRoute.DIRECT
+        }
+        UpdateRoute.set(ctx, next)
+        refreshRoute()
+        Toast.makeText(
+            ctx,
+            getString(R.string.mine_route_saved, routeLabel(ctx)),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun routeLabel(ctx: Context): String = getString(
+        if (UpdateRoute.current(ctx) == UpdateRoute.DIRECT) {
+            R.string.mine_route_direct
+        } else R.string.mine_route_proxy
+    )
+
+    private fun refreshRoute() {
+        val b = _binding ?: return
+        b.tvRouteAction.text = routeLabel(b.root.context)
+    }
+
     // ---------------- 更新源 ----------------
 
     private fun refreshSource() {
@@ -276,8 +415,8 @@ class MineFragment : Fragment() {
             setSingleLine(false)
             minLines = 2
             textSize = 12f
-            setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
-            setHintTextColor(ContextCompat.getColor(ctx, R.color.text_dim))
+            setTextColor(ThemeColors.textPrimary(ctx))
+            setHintTextColor(ThemeColors.textDim(ctx))
             setPadding(pad, pad / 2, pad, pad / 2)
             setSelection(text.length)
         }

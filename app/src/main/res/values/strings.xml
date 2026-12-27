@@ -62,6 +62,16 @@
 
     <!-- 我的 -->
     <string name="mine_title">我的</string>
+    <string name="mine_theme_title">配色</string>
+    <string name="mine_theme_dark">暗色 · 暖炭</string>
+    <string name="mine_theme_dialog_title">选择配色</string>
+    <string name="mine_theme_saved">已切换配色</string>
+    <string name="mine_route_title">下载线路</string>
+    <string name="mine_route_tip">更新安装包时可选 GitHub 直连或中转</string>
+    <string name="mine_route_proxy">gh-proxy 中转</string>
+    <string name="mine_route_direct">GitHub 直连</string>
+    <string name="mine_route_saved">已切换下载线路：%1$s</string>
+    <string name="update_route_title">下载线路</string>
     <string name="mine_footer">音掘只做两件事：把歌和歌词下载到手机里，并且随时能听见。\n所有文件都存在 App 自己的目录，卸载即清理，不会乱塞你的相册。</string>
     <string name="update_source_title">更新源</string>
     <string name="update_source_none">未配置，点这里填写</string>
@@ -143,6 +153,9 @@
     <!-- 播放页 -->
     <string name="now_playing">正在播放</string>
     <string name="no_lyric">暂无歌词</string>
+    <string name="player_view_switch">切换唱片/歌词</string>
+    <string name="player_tap_for_lyric">轻触封面查看歌词</string>
+    <string name="player_tap_for_cover">轻触歌词返回唱片</string>
     <string name="favorited">已收藏</string>
     <string name="unfavorited">已取消收藏</string>
 

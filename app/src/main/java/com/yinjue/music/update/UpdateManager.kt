@@ -178,7 +178,9 @@ object UpdateManager {
             runCatching { dir.listFiles()?.forEach { it.delete() } }
             val target = File(dir, "yinjue-${info.versionName}.apk")
 
-            val ok = runCatching { downloadTo(info, target) }.getOrDefault(false)
+            // 按用户选的线路（GitHub 直连 / gh-proxy 中转）解析最终下载地址
+            val finalUrl = UpdateRoute.resolve(appContext, info.url)
+            val ok = runCatching { downloadTo(finalUrl, info, target) }.getOrDefault(false)
 
             if (!ok) {
                 _state.value = UpdateState.Failed(appContext.getString(R.string.update_download_failed))
@@ -199,8 +201,8 @@ object UpdateManager {
     }
 
     /** 流式落盘，边下边报进度；支持协程取消（用户点了取消就把半截文件删掉） */
-    private suspend fun downloadTo(info: UpdateInfo, target: File): Boolean {
-        val request = Request.Builder().url(info.url).header("User-Agent", "YinJue-Android").build()
+    private suspend fun downloadTo(url: String, info: UpdateInfo, target: File): Boolean {
+        val request = Request.Builder().url(url).header("User-Agent", "YinJue-Android").build()
 
         client.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) return false

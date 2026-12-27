@@ -20,7 +20,7 @@
             android:layout_gravity="center"
             android:contentDescription="@string/tab_podcast"
             android:src="@drawable/ic_podcast"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
 
         <ImageView
             android:id="@+id/iv_cat_pic"
@@ -38,6 +38,6 @@
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/yinTextPrimary"
         android:textSize="12sp" />
 </LinearLayout>

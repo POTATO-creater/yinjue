@@ -23,7 +23,7 @@
             android:layout_gravity="center"
             android:contentDescription="@string/tab_podcast"
             android:src="@drawable/ic_podcast"
-            app:tint="@color/text_dim" />
+            app:tint="?attr/yinTextDim" />
 
         <ImageView
             android:id="@+id/iv_radio_pic"
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/yinTextPrimary"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -57,7 +57,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/yinTextSecondary"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -66,6 +66,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:textColor="@color/text_dim"
+        android:textColor="?attr/yinTextDim"
         android:textSize="11sp" />
 </LinearLayout>

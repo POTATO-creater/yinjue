@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 唱针/唱臂：支点在顶部，播放时旋转落到唱片上，暂停时抬起 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp"
+    android:height="130dp"
+    android:viewportWidth="84"
+    android:viewportHeight="130">
+    <path
+        android:pathData="M56,12 C56,52 44,74 30,104"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFE8E2DC"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M30,104 L26,116"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFCFC7C0"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M23,116 L31,120"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFE8E2DC"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M56,12 m-9,0 a9,9 0,1 0,18 0 a9,9 0,1 0,-18 0"
+        android:fillColor="#FFEDE7E1" />
+    <path
+        android:pathData="M56,12 m-3.2,0 a3.2,3.2 0,1 0,6.4 0 a3.2,3.2 0,1 0,-6.4 0"
+        android:fillColor="#FF9C928A" />
+</vector>

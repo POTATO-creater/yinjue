@@ -5,7 +5,11 @@
     而不是「一块黑屏，不知道是不是卡死了」。
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/bg" />
+    <item>
+        <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <solid android:color="?attr/yinBg" />
+        </shape>
+    </item>
 
     <!-- 复用自适应图标的前景层，96dp 居中，和桌面图标视觉一致 -->
     <item

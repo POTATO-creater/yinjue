@@ -1,9 +1,9 @@
 {
-  "versionCode": 15,
-  "versionName": "1.0.14",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.14/yinjue-1.0.14.apk",
-  "size": 3807164,
-  "changelog": "- feat: v1.0.14 输入网易云歌单ID设为我的歌单 + 歌单详情页",
+  "versionCode": 16,
+  "versionName": "1.0.15",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.15/yinjue-1.0.15.apk",
+  "size": 3834853,
+  "changelog": "- feat: 播放页改为黑胶唱片+歌词双层，点击封面/歌词互切\n- fix: 修复播放页与迷你条封面无法加载（ImageView tint 覆盖）\n- feat: 新增暗色/明亮/蓝色/绿色/红色五套配色\n- feat: 更新下载可切换 GitHub 直连 / gh-proxy 中转",
   "force": false,
   "minVersionCode": 0
 }
