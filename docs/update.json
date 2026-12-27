@@ -1,9 +1,9 @@
 {
-  "versionCode": 17,
-  "versionName": "1.0.16",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.16/yinjue-1.0.16.apk",
-  "size": 3835713,
-  "changelog": "- fix: v1.0.16 播放页闪退加固（Outline零尺寸/动画/协程/服务绑定异常隔离）",
+  "versionCode": 18,
+  "versionName": "1.0.17",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.17/yinjue-1.0.17.apk",
+  "size": 3836093,
+  "changelog": "- fix: 歌词页点某句歌词跳转至该句时间、点空白处返回唱片\n- fix: 修复唱针被黑胶唱片遮挡",
   "force": false,
   "minVersionCode": 0
 }

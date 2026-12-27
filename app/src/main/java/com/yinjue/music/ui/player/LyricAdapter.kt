@@ -9,9 +9,9 @@ import com.yinjue.music.R
 import com.yinjue.music.util.LyricLine
 import com.yinjue.music.util.ThemeColors
 
-/** 歌词列表：当前行高亮放大，颜色跟随当前主题；点任意一行通知外层切回唱片 */
+/** 歌词列表：当前行高亮放大，颜色跟随当前主题；点某一行把该行时间交给外层跳转 */
 class LyricAdapter(
-    private val onLineClick: (() -> Unit)? = null
+    private val onLineClick: ((LyricLine) -> Unit)? = null
 ) : RecyclerView.Adapter<LyricAdapter.VH>() {
 
     private var lines: List<LyricLine> = emptyList()
@@ -54,6 +54,8 @@ class LyricAdapter(
         )
         tv.textSize = if (active) 18f else 15f
         tv.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
-        tv.setOnClickListener { onLineClick?.invoke() }
+        // 只消费歌词行自身的点击（跳转时间），不冒泡到 RV 的「空白处返回唱片」
+        tv.isClickable = true
+        tv.setOnClickListener { onLineClick?.invoke(line) }
     }
 }

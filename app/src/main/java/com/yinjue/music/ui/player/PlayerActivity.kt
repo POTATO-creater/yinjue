@@ -41,9 +41,10 @@ import kotlin.math.min
  * 播放页（v1.0.15 重做）。
  *
  * 两层主视觉共享一套进度/控制：
- * - 唱片层：唱针 + 旋转黑胶 + 圆形封面，背景随封面主色渐变；
+ * - 唱片层：唱针压在旋转黑胶 + 圆形封面之上，背景随封面主色渐变；
  * - 歌词层：全屏大字高亮歌词。
- * 点封面/背景进歌词，点歌词（或右上角按钮）回唱片。
+ * 点封面/背景进歌词；歌词页点某一句歌词跳到该句的时间（不切页），
+ * 点空白处（或右上角按钮）回唱片。
  *
  * 封面 bug 修复要点：布局里曾给 iv_cover 加了 app:tint，
  * 导致 Coil 加载的网络封面被整体染成纯灰褐色，看起来像「加载不出来」。
@@ -52,7 +53,7 @@ import kotlin.math.min
 class PlayerActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityPlayerBinding
-    private val lyricAdapter = LyricAdapter { showCover() }
+    private val lyricAdapter = LyricAdapter { line -> safe { seekToLyric(line) } }
 
     private var lyricLines: List<LyricLine> = emptyList()
     private var boundSong: Song? = null
@@ -437,6 +438,19 @@ class PlayerActivity : AppCompatActivity() {
                     binding.tvNoLyric.visibility = if (parsed.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
+        }
+    }
+
+    /**
+     * 点击某一句歌词：跳到该句的时间，并停留在歌词页。
+     * 立即高亮目标行，不必等 500ms 的进度轮询跟上，点击反馈更干脆。
+     */
+    private fun seekToLyric(line: LyricLine) {
+        val index = lyricLines.indexOf(line)
+        PlayerHolder.seekTo(line.timeMs)
+        if (index >= 0) {
+            lyricAdapter.setCurrent(index)
+            binding.rvLyric.smoothScrollToPosition(index)
         }
     }
 

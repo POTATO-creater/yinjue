@@ -155,7 +155,7 @@
     <string name="no_lyric">暂无歌词</string>
     <string name="player_view_switch">切换唱片/歌词</string>
     <string name="player_tap_for_lyric">轻触封面查看歌词</string>
-    <string name="player_tap_for_cover">轻触歌词返回唱片</string>
+    <string name="player_tap_for_cover">轻触歌词跳转 · 轻触空白处返回唱片</string>
     <string name="favorited">已收藏</string>
     <string name="unfavorited">已取消收藏</string>
 

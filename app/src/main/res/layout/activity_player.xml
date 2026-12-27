@@ -108,17 +108,6 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <!-- 唱针：支点在顶部，播放时落下 -->
-                <ImageView
-                    android:id="@+id/iv_tonearm"
-                    android:layout_width="84dp"
-                    android:layout_height="130dp"
-                    android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="-4dp"
-                    android:contentDescription="@string/now_playing"
-                    android:rotation="-40"
-                    android:src="@drawable/ic_tonearm" />
-
                 <!-- 黑胶唱片：尺寸由代码按可用空间设为正方形 -->
                 <FrameLayout
                     android:id="@+id/vinyl"
@@ -138,6 +127,22 @@
                         android:scaleType="centerCrop"
                         android:src="@drawable/ic_music" />
                 </FrameLayout>
+
+                <!--
+                    唱针：必须声明在 vinyl 之后，FrameLayout 后声明的绘制在上层，
+                    否则黑胶会把唱针盖住（v1.0.16 的问题）。elevation 再保险一层。
+                    支点在顶部，播放时落下压在唱片上，暂停时抬起。
+                -->
+                <ImageView
+                    android:id="@+id/iv_tonearm"
+                    android:layout_width="84dp"
+                    android:layout_height="130dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="-4dp"
+                    android:contentDescription="@string/now_playing"
+                    android:elevation="2dp"
+                    android:rotation="-40"
+                    android:src="@drawable/ic_tonearm" />
 
                 <TextView
                     android:id="@+id/tv_cover_hint"
