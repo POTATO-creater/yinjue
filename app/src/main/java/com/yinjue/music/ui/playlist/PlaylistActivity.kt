@@ -14,10 +14,12 @@ import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yinjue.music.R
 import com.yinjue.music.data.model.Song
+import com.yinjue.music.data.remote.NcmCommentApi
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.ActivityPlaylistBinding
 import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
+import com.yinjue.music.ui.comment.CommentActivity
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.search.SongAdapter
 import com.yinjue.music.util.ThemeStore
@@ -52,6 +54,11 @@ class PlaylistActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
         binding.btnRefresh.setOnClickListener { vm.refresh() }
+        binding.btnComment.setOnClickListener {
+            vm.state.value.playlist?.let { p ->
+                CommentActivity.open(this, NcmCommentApi.Target.PLAYLIST, p.id, getString(R.string.comment_title))
+            }
+        }
         binding.btnChange.setOnClickListener {
             PlaylistPicker.show(this, this) { vm.adopt(it) }
         }

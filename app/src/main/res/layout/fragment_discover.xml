@@ -103,6 +103,23 @@
             app:tint="?attr/yinAccent" />
     </LinearLayout>
 
+    <!-- 搜索类型：歌曲 / 专辑 / 歌手 / 歌单 / 播客（备用源全类型搜索） -->
+    <HorizontalScrollView
+        android:id="@+id/type_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:id="@+id/type_chips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <TextView
         android:id="@+id/tv_subtitle"
         android:layout_width="match_parent"
@@ -152,6 +169,17 @@
                 android:textColor="?attr/yinTextDim"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <!-- 搜索建议 / 热搜榜面板：聚焦搜索框时覆盖结果列表 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/yinBg"
+            android:clipToPadding="false"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/pb_discover"

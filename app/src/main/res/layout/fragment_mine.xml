@@ -140,6 +140,129 @@
             android:layout_height="1dp"
             android:background="?attr/yinLine" />
 
+        <!-- 网易云账号：扫码登录 / 已登录昵称 / 退出 -->
+        <LinearLayout
+            android:id="@+id/row_account"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:contentDescription="@string/auth_qr_title"
+                android:src="@drawable/ic_qr"
+                app:tint="?attr/yinTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auth_qr_title"
+                    android:textColor="?attr/yinTextPrimary"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_account_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/auth_login_hint"
+                    android:textColor="?attr/yinTextDim"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_account_action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/auth_login"
+                android:textColor="?attr/yinAccent"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
+
+        <!-- 播放音质：标准 / 极高 / 无损 / Hi-Res -->
+        <LinearLayout
+            android:id="@+id/row_quality"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:contentDescription="@string/quality_title"
+                android:src="@drawable/ic_sort"
+                app:tint="?attr/yinTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/quality_title"
+                    android:textColor="?attr/yinTextPrimary"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_quality_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/quality_tip"
+                    android:textColor="?attr/yinTextDim"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_quality_action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="?attr/yinAccent"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
+
         <!-- 配色：暗色/明亮/蓝/绿/红 五套主题 -->
         <LinearLayout
             android:id="@+id/row_theme"

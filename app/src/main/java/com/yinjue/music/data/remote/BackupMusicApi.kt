@@ -3,6 +3,7 @@ package com.yinjue.music.data.remote
 import android.content.Context
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.util.ApiSourceStore
+import com.yinjue.music.util.AudioQualityStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -40,9 +41,14 @@ object BackupMusicApi {
         if (songs.isEmpty()) return@withContext emptyList()
 
         val ids = songs.joinToString(",") { it.id }
+        val level = AudioQualityStore.current(context)
         var result = BackupMusicParser.mergeDetails(songs, getText("$b/song/detail?ids=$ids"))
-        result = BackupMusicParser.mergeUrls(result, getText("$b/song/url?id=$ids"))
-        // 海外 IP 下无版权的歌拿不到链接，回退主源签名，保证能点开播放
+        // 先按用户所选音质取链接，再用默认 /song/url 补齐空档，最后回退主源签名
+        result = BackupMusicParser.mergeUrls(result, getText("$b/song/url/v1?id=$ids&level=$level"))
+        val missing = result.filter { it.url.isBlank() }.joinToString(",") { it.id }
+        if (missing.isNotBlank()) {
+            result = BackupMusicParser.mergeUrls(result, getText("$b/song/url?id=$missing"))
+        }
         result.map { s ->
             if (s.url.isBlank()) s.copy(url = AuthSigner.audioUrl("netease", s.id)) else s
         }
@@ -50,10 +56,11 @@ object BackupMusicApi {
 
     /** 取歌词纯文本：/lyric?id=xxx → lrc.lyric */
     suspend fun lyricText(context: Context, id: String): String? = withContext(Dispatchers.IO) {
-        if (id.isBlank()) return@withContext null
-        val body = getText("${base(context)}/lyric?id=$id") ?: return@withContext null
-        BackupMusicParser.parseLyric(body)
+        NcmLyricApi.lyric(context, id).original
     }
+
+    /** 取歌词原文与中文翻译 */
+    suspend fun lyricBundle(context: Context, id: String) = NcmLyricApi.lyric(context, id)
 
     /** 失败重试一次；两次都失败返回 null */
     private fun getText(url: String): String? {

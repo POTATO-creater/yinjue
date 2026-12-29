@@ -11,6 +11,7 @@ import com.yinjue.music.data.remote.BackupMusicApi
 import com.yinjue.music.data.remote.BackupMusicParser
 import com.yinjue.music.data.remote.DiscoverApi
 import com.yinjue.music.data.remote.MusicApi
+import com.yinjue.music.data.remote.NcmPlaylistApi
 import com.yinjue.music.util.ApiSourceStore
 import java.io.File
 
@@ -91,6 +92,16 @@ object MusicRepository {
 
     /** 网易云歌单详情（设为我的歌单时用） */
     suspend fun playlist(id: String) = DiscoverApi.playlistDetail(id)
+
+    /** 歌单全量曲目：备用源走 /playlist/track/all，主源仍用详情接口 */
+    suspend fun playlistTracks(id: String): List<Song> {
+        val ctx = appContext()
+        if (ctx != null && ApiSourceStore.current(ctx) == ApiSourceStore.BACKUP) {
+            return NcmPlaylistApi.tracks(ctx, id)
+        }
+        return (playlist(id) as? com.yinjue.music.data.model.PlaylistLoadResult.Ok)
+            ?.playlist?.songs.orEmpty()
+    }
 
     /** 已设置的「我的歌单」，来自本地持久化 */
     val myPlaylist get() = PlaylistStore.myPlaylist

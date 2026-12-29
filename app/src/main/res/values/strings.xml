@@ -188,6 +188,51 @@
     <string name="legend_lyric">歌词 %1$s</string>
     <string name="total_count">共 %1$d 首 · %2$s</string>
 
+    <!-- 扫码登录与账号 -->
+    <string name="auth_qr_title">网易云扫码登录</string>
+    <string name="auth_qr_tip">用网易云音乐 App 扫一扫，在手机上确认登录。\n二维码约 2 分钟有效，登录态只保存在本机。</string>
+    <string name="auth_qr_desc">登录二维码</string>
+    <string name="auth_qr_loading">正在获取二维码…</string>
+    <string name="auth_qr_waiting">等待扫码</string>
+    <string name="auth_qr_confirmed">已扫码，请在手机上确认</string>
+    <string name="auth_qr_expired">二维码已过期，请重新点开</string>
+    <string name="auth_qr_failed">暂时连不上登录服务，稍后再试</string>
+    <string name="auth_login_ok">已登录：%1$s</string>
+    <string name="auth_login">扫码登录</string>
+    <string name="auth_login_hint">登录后可用每日推荐、红心同步等</string>
+    <string name="auth_logged_in">已登录网易云账号</string>
+    <string name="auth_logout">退出登录</string>
+    <string name="auth_logout_title">退出登录</string>
+    <string name="auth_logout_body">退出后本机保存的登录凭据会被清除，已下载到手机的音乐不受影响。</string>
+    <string name="auth_logged_out">已退出登录</string>
+    <string name="auth_need_backup_title">需要切换数据源</string>
+    <string name="auth_need_backup_body">扫码登录由自建 API 提供，需要先把数据源切到「备用源 · 自建 API」。现在切换吗？</string>
+
+    <!-- 音质档位 -->
+    <string name="quality_title">播放音质</string>
+    <string name="quality_tip">仅备用源生效，会员音质需登录</string>
+    <string name="quality_saved">已切换音质，下次搜索/播放生效</string>
+
+    <!-- 通用内容浏览与评论 -->
+    <string name="ncm_empty">这里暂时没有内容</string>
+    <string name="ncm_hit">内容条目</string>
+    <string name="ncm_browser_title">网易云</string>
+    <string name="ncm_count">共 %1$d 条</string>
+    <string name="ncm_play_failed">这首歌暂时无法播放</string>
+    <string name="ncm_hot_tip">热搜</string>
+    <string name="ncm_suggest_tip">搜索建议</string>
+    <string name="ncm_type_song">歌曲</string>
+    <string name="ncm_type_album">专辑</string>
+    <string name="ncm_type_artist">歌手</string>
+    <string name="ncm_type_playlist">歌单</string>
+    <string name="ncm_type_podcast">播客</string>
+    <string name="comment_title">评论</string>
+    <string name="comment_hot">热评</string>
+    <string name="comment_empty">还没有评论</string>
+    <string name="chorus_jump">跳到副歌</string>
+    <string name="chorus_none">这首歌暂时没有副歌标记</string>
+    <string name="chorus_jumped">已跳到副歌</string>
+
     <!-- 崩溃自检 -->
     <string name="crash_title">上次启动出错了</string>
     <string name="crash_copy">复制</string>

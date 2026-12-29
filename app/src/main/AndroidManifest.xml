@@ -69,6 +69,18 @@
             android:launchMode="singleTop"
             android:parentActivityName=".ui.MainActivity" />
 
+        <activity
+            android:name=".ui.ncm.NcmBrowserActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.comment.CommentActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.MainActivity" />
+
         <!-- Media3 播放服务：锁屏/通知控制都靠它 -->
         <service
             android:name=".player.PlaybackService"

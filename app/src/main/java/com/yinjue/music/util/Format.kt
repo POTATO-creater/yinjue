@@ -1,5 +1,7 @@
 package com.yinjue.music.util
 
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 /** 格式化工具：时长、文件大小、速度 */
@@ -33,4 +35,9 @@ object Format {
 
     /** 速度：字节/秒 */
     fun speed(bytesPerSec: Long): String = "${size(bytesPerSec)}/s"
+
+    /** 毫秒时间戳 -> yyyy-MM-dd（评论时间等） */
+    fun date(ms: Long): String = runCatching {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(ms))
+    }.getOrDefault("")
 }

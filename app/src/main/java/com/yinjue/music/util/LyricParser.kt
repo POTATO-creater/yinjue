@@ -1,9 +1,10 @@
 package com.yinjue.music.util
 
-/** 一行歌词 */
+/** 一行歌词；translation 为对应中文译文（可选） */
 data class LyricLine(
     val timeMs: Long,
-    val text: String
+    val text: String,
+    val translation: String = ""
 )
 
 /**
@@ -40,6 +41,21 @@ object LyricParser {
         }
 
         return out.sortedBy { it.timeMs }
+    }
+
+    /**
+     * 把中文译文 LRC 按时间戳合并到原文行上。
+     * 允许 ±150ms 误差（原文与译文的时间戳偶尔差几十毫秒）。
+     */
+    fun mergeTranslation(original: List<LyricLine>, translationRaw: String?): List<LyricLine> {
+        val trans = parse(translationRaw)
+        if (original.isEmpty() || trans.isEmpty()) return original
+        val byTime = trans.associateBy { it.timeMs }
+        return original.map { line ->
+            val match = byTime[line.timeMs]
+                ?: trans.firstOrNull { kotlin.math.abs(it.timeMs - line.timeMs) <= 150 }
+            if (match != null) line.copy(translation = match.text) else line
+        }
     }
 
     /** 根据当前播放位置，找应该高亮的那一行下标 */

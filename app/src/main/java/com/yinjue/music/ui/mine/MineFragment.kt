@@ -21,8 +21,11 @@ import com.yinjue.music.BuildConfig
 import com.yinjue.music.R
 import com.yinjue.music.data.model.MyPlaylist
 import com.yinjue.music.data.model.UpdateInfo
+import com.yinjue.music.data.remote.NcmAuthApi
+import com.yinjue.music.data.remote.NcmClient
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.FragmentMineBinding
+import com.yinjue.music.ui.auth.QrLoginDialog
 import com.yinjue.music.ui.playlist.PlaylistActivity
 import com.yinjue.music.ui.playlist.PlaylistPicker
 import com.yinjue.music.update.ApkInstaller
@@ -30,6 +33,8 @@ import com.yinjue.music.update.UpdateManager
 import com.yinjue.music.update.UpdateRoute
 import com.yinjue.music.update.UpdateState
 import com.yinjue.music.util.ApiSourceStore
+import com.yinjue.music.util.AudioQualityStore
+import com.yinjue.music.util.AuthCookieStore
 import com.yinjue.music.util.Format
 import com.yinjue.music.util.ThemeColors
 import com.yinjue.music.util.ThemeStore
@@ -75,6 +80,8 @@ class MineFragment : Fragment() {
         }
 
         binding.rowPlaylist.setOnClickListener { onPlaylistRowClick() }
+        binding.rowAccount.setOnClickListener { onAccountRowClick() }
+        binding.rowQuality.setOnClickListener { chooseQuality() }
         binding.rowTheme.setOnClickListener { chooseTheme() }
         binding.rowDataSource.setOnClickListener { chooseDataSource() }
         binding.rowRoute.setOnClickListener { toggleRoute() }
@@ -83,6 +90,8 @@ class MineFragment : Fragment() {
         binding.rowSource.setOnClickListener { editSource() }
 
         binding.tvThemeSub.text = ThemeStore.labelOf(requireContext())
+        refreshAccount()
+        refreshQuality()
         refreshDataSource()
         refreshRoute()
 
@@ -340,6 +349,77 @@ class MineFragment : Fragment() {
         val ctx = context ?: return
         UpdateManager.clearCache(ctx)
         Toast.makeText(ctx, R.string.update_clean_done, Toast.LENGTH_SHORT).show()
+    }
+
+    // ---------------- 账号扫码登录与音质 ----------------
+
+    private fun refreshAccount() {
+        val b = _binding ?: return
+        val ctx = b.root.context
+        if (AuthCookieStore.isLoggedIn(ctx)) {
+            b.tvAccountSub.text = AuthCookieStore.nickname(ctx).ifBlank { getString(R.string.auth_logged_in) }
+            b.tvAccountAction.text = getString(R.string.auth_logout)
+        } else {
+            b.tvAccountSub.text = getString(R.string.auth_login_hint)
+            b.tvAccountAction.text = getString(R.string.auth_login)
+        }
+    }
+
+    private fun onAccountRowClick() {
+        val ctx = context ?: return
+        if (AuthCookieStore.isLoggedIn(ctx)) {
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.auth_logout_title)
+                .setMessage(R.string.auth_logout_body)
+                .setPositiveButton(R.string.auth_logout) { _, _ ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        NcmAuthApi.logout(ctx)
+                        refreshAccount()
+                        Toast.makeText(ctx, R.string.auth_logged_out, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton(R.string.action_cancel, null)
+                .show()
+            return
+        }
+        if (!NcmClient.isBackup(ctx)) {
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.auth_need_backup_title)
+                .setMessage(R.string.auth_need_backup_body)
+                .setPositiveButton(R.string.mine_source_action) { _, _ ->
+                    ApiSourceStore.set(ctx, ApiSourceStore.BACKUP)
+                    refreshDataSource()
+                    QrLoginDialog.show(ctx, viewLifecycleOwner) { refreshAccount() }
+                }
+                .setNegativeButton(R.string.action_cancel, null)
+                .show()
+            return
+        }
+        QrLoginDialog.show(ctx, viewLifecycleOwner) { refreshAccount() }
+    }
+
+    private fun chooseQuality() {
+        val ctx = context ?: return
+        val options = AudioQualityStore.options
+        val checked = options.indexOfFirst { it.id == AudioQualityStore.current(ctx) }.coerceAtLeast(0)
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.quality_title)
+            .setSingleChoiceItems(
+                options.map { "${it.label}  ·  ${it.summary}" }.toTypedArray(),
+                checked
+            ) { dialog, which ->
+                AudioQualityStore.set(ctx, options[which].id)
+                dialog.dismiss()
+                refreshQuality()
+                Toast.makeText(ctx, R.string.quality_saved, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun refreshQuality() {
+        val b = _binding ?: return
+        b.tvQualityAction.text = AudioQualityStore.labelOf(b.root.context)
     }
 
     // ---------------- 配色与下载线路 ----------------

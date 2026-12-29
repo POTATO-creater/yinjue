@@ -3,7 +3,7 @@ package com.yinjue.music.ui.playlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yinjue.music.data.model.MyPlaylist
-import com.yinjue.music.data.model.PlaylistLoadResult
+import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.repo.MusicRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,22 +40,21 @@ class PlaylistViewModel : ViewModel() {
     }
 
     fun refresh() {
-        val id = MusicRepository.myPlaylist.value?.id ?: return
+        val current = MusicRepository.myPlaylist.value ?: return
+        val id = current.id
         _state.value = _state.value.copy(loading = true)
         viewModelScope.launch {
-            val result = runCatching { MusicRepository.playlist(id) }
-                .getOrDefault(PlaylistLoadResult.NetworkError)
-            when (result) {
-                is PlaylistLoadResult.Ok -> {
-                    MusicRepository.saveMyPlaylist(result.playlist)
-                    _state.value = PlaylistUiState(playlist = result.playlist)
-                    _refreshResult.tryEmit(true)
-                }
-                else -> {
-                    _state.value = _state.value.copy(loading = false)
-                    _refreshResult.tryEmit(false)
-                }
+            val tracks: List<Song> = runCatching { MusicRepository.playlistTracks(id) }
+                .getOrDefault(emptyList())
+            if (tracks.isEmpty()) {
+                _state.value = _state.value.copy(loading = false)
+                _refreshResult.tryEmit(false)
+                return@launch
             }
+            val updated = current.copy(songs = tracks)
+            MusicRepository.saveMyPlaylist(updated)
+            _state.value = PlaylistUiState(playlist = updated)
+            _refreshResult.tryEmit(true)
         }
     }
 }

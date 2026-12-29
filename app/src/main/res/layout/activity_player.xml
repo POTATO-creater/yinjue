@@ -176,6 +176,19 @@
                     android:textColor="?attr/yinTextDim"
                     android:textSize="10sp" />
 
+                <ImageButton
+                    android:id="@+id/btn_chorus"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/chorus_jump"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_chorus"
+                    app:tint="?attr/yinAccent" />
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_lyric"
                     android:layout_width="match_parent"
@@ -253,6 +266,16 @@
                 android:contentDescription="@string/action_download"
                 android:padding="11dp"
                 android:src="@drawable/ic_download"
+                app:tint="?attr/yinTextSecondary" />
+
+            <ImageButton
+                android:id="@+id/btn_comment"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/comment_title"
+                android:padding="11dp"
+                android:src="@drawable/ic_comment"
                 app:tint="?attr/yinTextSecondary" />
         </LinearLayout>
 

@@ -24,10 +24,16 @@ import coil.request.ImageRequest
 import com.yinjue.music.R
 import com.yinjue.music.data.local.SongStore
 import com.yinjue.music.data.model.Song
+import com.yinjue.music.data.remote.BackupMusicParser
+import com.yinjue.music.data.remote.NcmClient
+import com.yinjue.music.data.remote.NcmCommentApi
+import com.yinjue.music.data.remote.NcmLyricApi
+import com.yinjue.music.data.remote.NcmTrackApi
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.ActivityPlayerBinding
 import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
+import com.yinjue.music.ui.comment.CommentActivity
 import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.Format
 import com.yinjue.music.util.LyricLine
@@ -115,6 +121,16 @@ class PlayerActivity : AppCompatActivity() {
                     }
                 }
             }
+            binding.btnComment.setOnClickListener {
+                safe {
+                    boundSong?.let { song ->
+                        if (song.id.isNotBlank()) {
+                            CommentActivity.open(this, NcmCommentApi.Target.MUSIC, song.id, song.title)
+                        }
+                    }
+                }
+            }
+            binding.btnChorus.setOnClickListener { safe { jumpChorus() } }
             binding.btnToggleView.setOnClickListener {
                 safe { if (isLyricView) showCover() else showLyric() }
             }
@@ -428,16 +444,45 @@ class PlayerActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
                 safe {
-                    val text = runCatching { MusicRepository.lyricText(song) }.getOrNull()
+                    val original: String?
+                    val translation: String?
+                    if (NcmClient.isBackup(this@PlayerActivity) && BackupMusicParser.isLyricRef(song.lrc)) {
+                        val bundle = NcmLyricApi.lyric(this@PlayerActivity, BackupMusicParser.idFromLyricRef(song.lrc))
+                        original = bundle.original
+                        translation = bundle.translation
+                    } else {
+                        original = runCatching { MusicRepository.lyricText(song) }.getOrNull()
+                        translation = null
+                    }
                     // 加载期间可能已经切歌或页面已销毁，回来要校验
                     if (boundSong?.key != song.key || isFinishing || isDestroyed) return@safe
 
-                    val parsed = LyricParser.parse(text)
+                    val parsed = LyricParser.mergeTranslation(LyricParser.parse(original), translation)
                     lyricLines = parsed
                     lyricAdapter.submit(parsed)
                     binding.tvNoLyric.visibility = if (parsed.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
+        }
+    }
+
+    /** 副歌一键跳转：取 /song/chorus 的副歌起点并切到歌词页 */
+    private fun jumpChorus() {
+        val song = boundSong ?: return
+        lifecycleScope.launch {
+            val start = runCatching { NcmTrackApi.chorusStart(this@PlayerActivity, song.id) }.getOrNull()
+            if (start == null || start <= 0) {
+                Toast.makeText(this@PlayerActivity, R.string.chorus_none, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            showLyric()
+            PlayerHolder.seekTo(start)
+            val index = LyricParser.indexAt(lyricLines, start)
+            if (index >= 0) {
+                lyricAdapter.setCurrent(index)
+                binding.rvLyric.smoothScrollToPosition(index)
+            }
+            Toast.makeText(this@PlayerActivity, R.string.chorus_jumped, Toast.LENGTH_SHORT).show()
         }
     }
 
