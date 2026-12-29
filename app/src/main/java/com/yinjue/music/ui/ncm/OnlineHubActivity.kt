@@ -15,7 +15,7 @@ import com.yinjue.music.data.repo.NcmBrowseRepository
 import com.yinjue.music.databinding.ActivityOnlineHubBinding
 import com.yinjue.music.databinding.ItemOnlineEntryBinding
 import com.yinjue.music.player.PlayerHolder
-import com.yinjue.music.ui.auth.QrLoginDialog
+import com.yinjue.music.ui.auth.LoginEntryDialog
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.util.AuthCookieStore
 import com.yinjue.music.util.ThemeStore
@@ -71,7 +71,7 @@ class OnlineHubActivity : AppCompatActivity() {
             if (AuthCookieStore.isLoggedIn(this)) {
                 Toast.makeText(this, getString(R.string.auth_logged_in, AuthCookieStore.nickname(this)), Toast.LENGTH_SHORT).show()
             } else {
-                QrLoginDialog.show(this, this) { refreshAccount() }
+                LoginEntryDialog.show(this, this) { refreshAccount() }
             }
         }
     }
@@ -87,7 +87,7 @@ class OnlineHubActivity : AppCompatActivity() {
     private fun onEntryClick(entry: Entry) {
         if (entry.needLogin && !AuthCookieStore.isLoggedIn(this)) {
             Toast.makeText(this, R.string.online_need_login, Toast.LENGTH_SHORT).show()
-            QrLoginDialog.show(this, this) { refreshAccount() }
+            LoginEntryDialog.show(this, this) { refreshAccount() }
             return
         }
         when (entry.id) {

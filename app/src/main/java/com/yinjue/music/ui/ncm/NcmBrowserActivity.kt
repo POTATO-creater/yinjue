@@ -20,7 +20,7 @@ import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.data.repo.NcmBrowseRepository
 import com.yinjue.music.databinding.ActivityNcmBrowserBinding
 import com.yinjue.music.player.PlayerHolder
-import com.yinjue.music.ui.auth.QrLoginDialog
+import com.yinjue.music.ui.auth.LoginEntryDialog
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.util.AuthCookieStore
 import com.yinjue.music.util.ThemeStore
@@ -169,7 +169,7 @@ class NcmBrowserActivity : AppCompatActivity() {
     private fun subscribePlaylist(hit: NcmHit) {
         if (!AuthCookieStore.isLoggedIn(this)) {
             Toast.makeText(this, R.string.online_need_login, Toast.LENGTH_SHORT).show()
-            QrLoginDialog.show(this, this)
+            LoginEntryDialog.show(this, this)
             return
         }
         lifecycleScope.launch {

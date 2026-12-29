@@ -208,6 +208,33 @@
     <string name="auth_need_backup_title">需要切换数据源</string>
     <string name="auth_need_backup_body">扫码登录由自建 API 提供，需要先把数据源切到「备用源 · 自建 API」。现在切换吗？</string>
 
+    <!-- 登录方式选择、手机号验证码与 Cookie 导入 -->
+    <string name="auth_entry_title">登录网易云</string>
+    <string name="auth_entry_desc">扫码被网易云 App 拦截时，可改用手机号验证码或直接导入 Cookie；三条路共用同一份登录态。</string>
+    <string name="auth_entry_phone">手机号验证码登录（推荐）</string>
+    <string name="auth_entry_qr">扫码登录（网易云 App）</string>
+    <string name="auth_entry_cookie">导入 Cookie</string>
+    <string name="auth_switch_login">换一种登录方式</string>
+    <string name="auth_phone_title">手机号验证码登录</string>
+    <string name="auth_phone_desc">直接通过自建 API 收验证码登录，不需要打开网易云 App。</string>
+    <string name="auth_phone_hint">手机号</string>
+    <string name="auth_captcha_hint">验证码</string>
+    <string name="auth_send_captcha">获取验证码</string>
+    <string name="auth_resend_in">%1$d 秒后重发</string>
+    <string name="auth_sending_captcha">正在发送验证码…</string>
+    <string name="auth_captcha_sent">验证码已发送，注意查收短信</string>
+    <string name="auth_phone_tip">验证码 5 分钟内有效，登录态只保存在本机</string>
+    <string name="auth_phone_invalid">请输入正确的 11 位手机号</string>
+    <string name="auth_captcha_invalid">请输入收到的验证码</string>
+    <string name="auth_logging_in">正在登录…</string>
+    <string name="auth_cookie_title">导入 Cookie</string>
+    <string name="auth_cookie_desc">从已登录的网易云网页版复制 MUSIC_U，粘贴到下面。登录态只保存在本机。</string>
+    <string name="auth_cookie_hint">粘贴 MUSIC_U 的值或完整 Cookie 串</string>
+    <string name="auth_cookie_tip">获取方式：浏览器打开 music.163.com 并登录 → 开发者工具 → Application → Cookies → 复制 MUSIC_U 的值</string>
+    <string name="auth_cookie_import">验证并导入</string>
+    <string name="auth_cookie_verifying">正在验证 Cookie…</string>
+    <string name="auth_cookie_invalid">Cookie 无效或已过期，请重新复制 MUSIC_U</string>
+
     <!-- 网易云在线功能入口 -->
     <string name="online_hub_title">网易云在线</string>
     <string name="online_hub_tip">每日推荐、私人 FM、排行榜等在线能力（需备用源）</string>

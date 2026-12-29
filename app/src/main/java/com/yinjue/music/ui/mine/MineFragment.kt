@@ -25,7 +25,7 @@ import com.yinjue.music.data.remote.NcmAuthApi
 import com.yinjue.music.data.remote.NcmClient
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.FragmentMineBinding
-import com.yinjue.music.ui.auth.QrLoginDialog
+import com.yinjue.music.ui.auth.LoginEntryDialog
 import com.yinjue.music.ui.ncm.OnlineHubActivity
 import com.yinjue.music.ui.playlist.PlaylistActivity
 import com.yinjue.music.ui.playlist.PlaylistPicker
@@ -391,13 +391,13 @@ class MineFragment : Fragment() {
                 .setPositiveButton(R.string.mine_source_action) { _, _ ->
                     ApiSourceStore.set(ctx, ApiSourceStore.BACKUP)
                     refreshDataSource()
-                    QrLoginDialog.show(ctx, viewLifecycleOwner) { refreshAccount() }
+                    LoginEntryDialog.show(ctx, viewLifecycleOwner) { refreshAccount() }
                 }
                 .setNegativeButton(R.string.action_cancel, null)
                 .show()
             return
         }
-        QrLoginDialog.show(ctx, viewLifecycleOwner) { refreshAccount() }
+        LoginEntryDialog.show(ctx, viewLifecycleOwner) { refreshAccount() }
     }
 
     private fun chooseQuality() {

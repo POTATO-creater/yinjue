@@ -60,10 +60,15 @@ object QrLoginDialog {
         }
 
         var pollJob: Job? = null
-        val dialog = MaterialAlertDialogBuilder(context)
+        lateinit var dialog: androidx.appcompat.app.AlertDialog
+        dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.auth_qr_title)
             .setMessage(R.string.auth_qr_tip)
             .setView(root)
+            .setNeutralButton(R.string.auth_switch_login) { _, _ ->
+                dialog.dismiss()
+                LoginEntryDialog.show(context, owner, onLoggedIn)
+            }
             .setNegativeButton(R.string.action_cancel, null)
             .create()
 
