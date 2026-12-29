@@ -43,7 +43,12 @@ class OnlineHubActivity : AppCompatActivity() {
         Entry("fm", R.string.online_fm, R.string.online_fm_sub, R.drawable.ic_play),
         Entry("liked", R.string.online_liked, R.string.online_liked_sub, R.drawable.ic_heart, true),
         Entry("user_playlists", R.string.online_user_playlists, R.string.online_user_playlists_sub, R.drawable.ic_playlist, true),
-        Entry("rank", R.string.online_rank, R.string.online_rank_sub, R.drawable.ic_sort)
+        Entry("rank", R.string.online_rank, R.string.online_rank_sub, R.drawable.ic_sort),
+        Entry("similar", R.string.online_similar, R.string.online_similar_sub, R.drawable.ic_music),
+        Entry("recent", R.string.online_recent, R.string.online_recent_sub, R.drawable.ic_storage, true),
+        Entry("user_record", R.string.online_user_record, R.string.online_user_record_sub, R.drawable.ic_update, true),
+        Entry("highquality", R.string.online_highquality, R.string.online_highquality_sub, R.drawable.ic_folder),
+        Entry("new_albums", R.string.online_new_albums, R.string.online_new_albums_sub, R.drawable.ic_download)
     )
 
     override fun attachBaseContext(newBase: Context) {
@@ -93,6 +98,18 @@ class OnlineHubActivity : AppCompatActivity() {
                 this, NcmBrowseRepository.KIND_USER_PLAYLISTS, getString(R.string.online_user_playlists)
             )
             "rank" -> NcmBrowserActivity.open(this, NcmBrowseRepository.KIND_RANK, getString(R.string.online_rank))
+            "similar" -> {
+                val id = com.yinjue.music.player.PlayerHolder.current.value?.id.orEmpty()
+                if (id.isBlank()) {
+                    Toast.makeText(this, R.string.online_play_first, Toast.LENGTH_SHORT).show()
+                } else {
+                    NcmBrowserActivity.open(this, NcmBrowseRepository.KIND_SIMILAR, getString(R.string.online_similar), id = id)
+                }
+            }
+            "recent" -> NcmBrowserActivity.open(this, NcmBrowseRepository.KIND_RECENT, getString(R.string.online_recent))
+            "user_record" -> NcmBrowserActivity.open(this, NcmBrowseRepository.KIND_USER_RECORD, getString(R.string.online_user_record))
+            "highquality" -> NcmBrowserActivity.open(this, NcmBrowseRepository.KIND_HIGHQUALITY, getString(R.string.online_highquality))
+            "new_albums" -> NcmBrowserActivity.open(this, NcmBrowseRepository.KIND_NEW_ALBUMS, getString(R.string.online_new_albums))
         }
     }
 

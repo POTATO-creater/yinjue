@@ -4,6 +4,7 @@ import android.content.Context
 import com.yinjue.music.data.model.NcmHit
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.NcmClient
+import com.yinjue.music.data.remote.NcmExtraApi
 import com.yinjue.music.data.remote.NcmPlaylistApi
 import com.yinjue.music.data.remote.NcmRankApi
 import com.yinjue.music.data.remote.NcmSearchApi
@@ -31,6 +32,12 @@ object NcmBrowseRepository {
     const val KIND_USER_PLAYLISTS = "user_playlists"
     const val KIND_RANK = "rank"
     const val KIND_RANK_TRACKS = "rank_tracks"
+    const val KIND_SIMILAR = "similar"
+    const val KIND_RECENT = "recent"
+    const val KIND_USER_RECORD = "user_record"
+    const val KIND_HIGHQUALITY = "highquality"
+    const val KIND_HIGHQUALITY_LIST = "highquality_list"
+    const val KIND_NEW_ALBUMS = "new_albums"
 
     private fun List<Song>.toHits(): List<NcmHit> = map { s ->
         NcmHit(id = s.id, title = s.title, subtitle = s.author, pic = s.pic, kind = "song")
@@ -90,6 +97,14 @@ object NcmBrowseRepository {
             KIND_USER_PLAYLISTS -> NcmUserApi.userPlaylists(context)
             KIND_RANK -> NcmRankApi.toplist(context)
             KIND_RANK_TRACKS -> NcmPlaylistApi.tracks(context, id).toHits()
+            KIND_SIMILAR -> NcmExtraApi.similarSongs(context, id).toHits()
+            KIND_RECENT -> NcmExtraApi.recentSongs(context).toHits()
+            KIND_USER_RECORD -> NcmExtraApi.userRecord(context).toHits()
+            KIND_HIGHQUALITY -> NcmExtraApi.highqualityCategories(context).map {
+                NcmHit(id = it, title = it, subtitle = "精品歌单分类", kind = "highquality_cat")
+            }
+            KIND_HIGHQUALITY_LIST -> NcmExtraApi.highqualityPlaylists(context, id)
+            KIND_NEW_ALBUMS -> NcmExtraApi.newAlbums(context)
 
             else -> emptyList()
         }

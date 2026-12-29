@@ -230,6 +230,17 @@
     <string name="online_view_tracks">查看曲目</string>
     <string name="online_subscribed">已收藏歌单</string>
     <string name="online_subscribe_failed">收藏失败，检查登录状态或稍后再试</string>
+    <string name="online_similar">相似歌曲</string>
+    <string name="online_similar_sub">根据正在播放的歌找同类</string>
+    <string name="online_recent">最近播放</string>
+    <string name="online_recent_sub">网易云账号的最近收听记录</string>
+    <string name="online_user_record">我的听歌排行</string>
+    <string name="online_user_record_sub">最常听的歌曲统计</string>
+    <string name="online_highquality">精品歌单</string>
+    <string name="online_highquality_sub">按分类挑高质量歌单</string>
+    <string name="online_new_albums">新碟上架</string>
+    <string name="online_new_albums_sub">最新发行的专辑</string>
+    <string name="online_play_first">先播放一首歌再试</string>
 
     <!-- 音质档位 -->
     <string name="quality_title">播放音质</string>
@@ -244,6 +255,8 @@
     <string name="ncm_play_failed">这首歌暂时无法播放</string>
     <string name="ncm_hot_tip">热搜</string>
     <string name="ncm_suggest_tip">搜索建议</string>
+    <string name="ncm_history_tip">搜索历史</string>
+    <string name="ncm_clear_history">清空历史</string>
     <string name="ncm_type_song">歌曲</string>
     <string name="ncm_type_album">专辑</string>
     <string name="ncm_type_artist">歌手</string>

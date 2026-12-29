@@ -34,6 +34,7 @@ import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.search.SearchUiState
 import com.yinjue.music.ui.search.SearchViewModel
 import com.yinjue.music.ui.search.SongAdapter
+import com.yinjue.music.util.SearchHistoryStore
 import com.yinjue.music.util.ThemeColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -87,6 +88,10 @@ class DiscoverFragment : Fragment() {
 
         setupTypeChips()
         setupPanelListeners()
+        binding.tvClearHistory.setOnClickListener {
+            SearchHistoryStore.clear(requireContext())
+            loadPanel("")
+        }
 
         binding.btnRefresh.setOnClickListener {
             if (searching) doSearch() else recommendVm.load(MODE_RECOMMEND)
@@ -181,6 +186,7 @@ class DiscoverFragment : Fragment() {
     private fun closePanel() {
         panelJob?.cancel()
         binding.rvPanel.visibility = View.GONE
+        binding.tvClearHistory.visibility = View.GONE
         if (searching) renderSearch(searchVm.state.value)
         else renderRecommend(recommendVm.state.value)
     }
@@ -188,12 +194,16 @@ class DiscoverFragment : Fragment() {
     private fun loadPanel(keyword: String) {
         val ctx = context ?: return
         viewLifecycleOwner.lifecycleScope.launch {
+            val history = if (keyword.isBlank()) SearchHistoryStore.all(ctx) else emptyList()
             val words = if (keyword.isBlank()) {
-                NcmSearchApi.hotSearch(ctx).map { NcmHit(it, it, getString(R.string.ncm_hot_tip)) }
+                history.map { NcmHit(it, it, getString(R.string.ncm_history_tip)) } +
+                    NcmSearchApi.hotSearch(ctx).filter { it !in history }
+                        .map { NcmHit(it, it, getString(R.string.ncm_hot_tip)) }
             } else {
                 NcmSearchApi.suggest(ctx, keyword).map { NcmHit(it, it, getString(R.string.ncm_suggest_tip)) }
             }
             if (!isAdded || binding.rvPanel.visibility != View.VISIBLE) return@launch
+            binding.tvClearHistory.visibility = if (history.isNotEmpty() && keyword.isBlank()) View.VISIBLE else View.GONE
             panelAdapter.submit(words)
         }
     }
@@ -209,6 +219,7 @@ class DiscoverFragment : Fragment() {
             return
         }
         binding.etSearch.setText(kw)
+        SearchHistoryStore.add(requireContext(), kw)
         hideKeyboard()
         binding.etSearch.clearFocus()
         closePanel()

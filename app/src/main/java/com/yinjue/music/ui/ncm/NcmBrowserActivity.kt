@@ -116,6 +116,7 @@ class NcmBrowserActivity : AppCompatActivity() {
             "artist" -> open(this, NcmBrowseRepository.KIND_ARTIST, title = hit.title, id = hit.id)
             "playlist" -> showPlaylistMenu(hit)
             "rank_tracks" -> open(this, NcmBrowseRepository.KIND_RANK_TRACKS, title = hit.title, id = hit.id)
+            "highquality_cat" -> open(this, NcmBrowseRepository.KIND_HIGHQUALITY_LIST, title = hit.title, id = hit.title)
             else -> open(this, hit.kind, title = hit.title, id = hit.id)
         }
     }

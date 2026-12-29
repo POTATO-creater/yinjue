@@ -61,6 +61,6 @@ class NcmStep2Test {
     @Test
     fun onlineHubOpens() {
         val activity = Robolectric.buildActivity(OnlineHubActivity::class.java).setup().get()
-        assertEquals(5, activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_entries).adapter?.itemCount)
+        assertEquals(10, activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rv_entries).adapter?.itemCount)
     }
 }

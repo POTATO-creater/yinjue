@@ -11,7 +11,10 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.yinjue.music.data.local.SongStore
 import com.yinjue.music.data.model.Song
+import com.yinjue.music.data.remote.NcmExtraApi
 import com.yinjue.music.data.repo.MusicRepository
+import com.yinjue.music.util.ApiSourceStore
+import com.yinjue.music.util.AuthCookieStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,6 +43,10 @@ object PlayerHolder {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var ticker: Job? = null
+
+    /** 听歌打卡：每首歌在备用源+登录态下只上报一次，避免重复刷记录 */
+    private var scrobbleKey: String = ""
+    private var scrobbleJob: Job? = null
 
     private val _queue = MutableStateFlow<List<Song>>(emptyList())
     val queue: StateFlow<List<Song>> = _queue
@@ -90,6 +97,7 @@ object PlayerHolder {
                 }
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    scrobbleKey = ""
                     syncCurrent()
                 }
 
@@ -127,6 +135,7 @@ object PlayerHolder {
         c.prepare()
         c.play()
 
+        scrobbleKey = ""
         _current.value = songs.getOrNull(index)
         SongStore.addRecent(songs[index])
     }
@@ -198,11 +207,28 @@ object PlayerHolder {
         ticker = scope.launch {
             while (isActive) {
                 controller?.let {
-                    _position.value = it.currentPosition.coerceAtLeast(0L)
+                    val pos = it.currentPosition.coerceAtLeast(0L)
+                    _position.value = pos
                     _duration.value = it.duration.coerceAtLeast(0L)
+                    maybeScrobble(it.currentMediaItemIndex, pos, it.isPlaying)
                 }
                 delay(500)
             }
+        }
+    }
+
+    /** 备用源且已登录时，单曲播放满 30 秒上报一次听歌打卡；失败静默忽略 */
+    private fun maybeScrobble(index: Int, pos: Long, playing: Boolean) {
+        val ctx = appContext ?: return
+        if (!playing || pos < 30_000L) return
+        val id = _queue.value.getOrNull(index)?.id.orEmpty()
+        if (id.isBlank() || id == scrobbleKey) return
+        if (ApiSourceStore.current(ctx) != ApiSourceStore.BACKUP) return
+        if (!AuthCookieStore.isLoggedIn(ctx)) return
+        scrobbleKey = id
+        scrobbleJob?.cancel()
+        scrobbleJob = scope.launch(Dispatchers.IO) {
+            runCatching { NcmExtraApi.scrobble(ctx, id, pos / 1000) }
         }
     }
 
