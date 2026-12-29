@@ -66,6 +66,17 @@
     <string name="mine_theme_dark">暗色 · 暖炭</string>
     <string name="mine_theme_dialog_title">选择配色</string>
     <string name="mine_theme_saved">已切换配色</string>
+    <string name="mine_source_title">数据源</string>
+    <string name="mine_source_tip">切换搜索、播放与歌词接口</string>
+    <string name="mine_source_action">切换</string>
+    <string name="mine_source_dialog_title">选择数据源</string>
+    <string name="mine_source_edit">修改备用源地址</string>
+    <string name="mine_source_saved">已切换数据源：%1$s</string>
+    <string name="mine_source_base_title">备用源地址</string>
+    <string name="mine_source_base_hint">https://…</string>
+    <string name="mine_source_base_tip">自建 NeteaseCloudMusicApi 的根地址，不带末尾斜杠。</string>
+    <string name="mine_source_base_saved">已保存备用源地址</string>
+    <string name="mine_source_base_invalid">地址要以 http 开头</string>
     <string name="mine_route_title">下载线路</string>
     <string name="mine_route_tip">更新安装包时可选 GitHub 直连或中转</string>
     <string name="mine_route_proxy">gh-proxy 中转</string>

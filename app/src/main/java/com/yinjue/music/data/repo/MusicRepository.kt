@@ -1,26 +1,42 @@
 package com.yinjue.music.data.repo
 
+import android.content.Context
+import com.yinjue.music.App
 import com.yinjue.music.data.local.FileStore
 import com.yinjue.music.data.local.PlaylistStore
 import com.yinjue.music.data.model.MyPlaylist
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.AuthSigner
+import com.yinjue.music.data.remote.BackupMusicApi
+import com.yinjue.music.data.remote.BackupMusicParser
 import com.yinjue.music.data.remote.DiscoverApi
 import com.yinjue.music.data.remote.MusicApi
+import com.yinjue.music.util.ApiSourceStore
 import java.io.File
 
 /**
  * 仓库层：把「网络接口」和「本地文件」收在一处，
  * 上层（ViewModel / 播放器）只跟这里打交道，不关心数据从哪来。
+ *
+ * 数据源由「我的 → 数据源」决定，只影响搜索、播放链接与歌词：
+ * - 主源（默认）：api.nxvav.cn，HMAC 签名
+ * - 备用源：自建 NeteaseCloudMusicApi，网易云原始接口
  */
 object MusicRepository {
 
-    suspend fun search(server: String, keyword: String): List<Song> =
-        MusicApi.search(server, keyword)
+    private fun appContext(): Context? = runCatching { App.instance.applicationContext }.getOrNull()
+
+    suspend fun search(server: String, keyword: String): List<Song> {
+        val ctx = appContext()
+        if (ctx != null && ApiSourceStore.current(ctx) == ApiSourceStore.BACKUP) {
+            return BackupMusicApi.search(ctx, keyword)
+        }
+        return MusicApi.search(server, keyword)
+    }
 
     /**
      * 解析可播放地址。
-     * 接口返回的 url 已经带 auth，优先用它；
+     * 接口返回的 url 已经带好 auth（或来自自建服务的 /song/url），优先直接用；
      * 万一缺失（比如自己按 ID 构造的 Song），就用本地签名补一个。
      */
     fun playUrl(song: Song): String {
@@ -31,13 +47,23 @@ object MusicRepository {
 
     /**
      * 取歌词文本。
-     * 本地歌曲直接读文件；网络歌曲走接口。
+     * 本地歌曲直接读文件；备用源歌曲用 ncm://lyric?id= 标记走自建 /lyric，
+     * 失败回退主源签名链接；其余走主源。
      */
     suspend fun lyricText(song: Song): String? {
         if (song.server == "local") {
             val p = song.lrc
             if (p.isBlank()) return null
             return runCatching { File(p).readText() }.getOrNull()
+        }
+        if (BackupMusicParser.isLyricRef(song.lrc)) {
+            val ctx = appContext()
+            val id = BackupMusicParser.idFromLyricRef(song.lrc)
+            if (ctx != null && id.isNotBlank()) {
+                BackupMusicApi.lyricText(ctx, id)?.let { return it }
+            }
+            if (song.id.isBlank()) return null
+            return MusicApi.lyric(AuthSigner.lrcUrl(song.server, song.id))
         }
         val url = song.lrc.ifBlank {
             if (song.id.isBlank()) "" else AuthSigner.lrcUrl(song.server, song.id)

@@ -30,7 +30,7 @@ class LayoutTest {
     private val layoutNames = listOf(
         "activity_main", "view_mini_player", "fragment_search",
         "fragment_discover", "fragment_podcast", "fragment_music_hub",
-        "fragment_download", "fragment_library", "activity_player", "activity_playlist",
+        "fragment_download", "fragment_library", "fragment_mine", "activity_player", "activity_playlist",
         "item_song", "item_download", "item_library", "item_lyric",
         "item_podcast_category", "item_podcast_radio"
     )

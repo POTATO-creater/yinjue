@@ -311,27 +311,15 @@ object DownloadEngine {
         return finalFile.exists()
     }
 
-    /** 下载歌词文本，存成同名 .lrc */
-    private fun downloadLyric(task: DownloadTask): Boolean {
+    /** 下载歌词文本，存成同名 .lrc；统一走仓库层，跟随当前数据源 */
+    private suspend fun downloadLyric(task: DownloadTask): Boolean {
         return try {
             val song = task.song
-            val url = song.lrc.ifBlank {
-                if (song.id.isBlank()) "" else com.yinjue.music.data.remote.AuthSigner.lrcUrl(song.server, song.id)
-            }
-            if (url.isBlank()) return false
-
-            val req = Request.Builder().url(url).header("User-Agent", UA).build()
-            client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return false
-                val text = resp.body?.string() ?: return false
-                if (text.isBlank()) return false
-                // 接口偶尔返回 JSON 错误，过滤一下
-                if (text.trimStart().startsWith("{")) return false
-
-                val file = File(FileStore.musicDir(), FileName.lrc(song))
-                file.writeText(text)
-                true
-            }
+            val text = runCatching { MusicRepository.lyricText(song) }.getOrNull()
+            if (text.isNullOrBlank() || text.trimStart().startsWith("{")) return false
+            val file = File(FileStore.musicDir(), FileName.lrc(song))
+            file.writeText(text)
+            true
         } catch (e: Exception) {
             false
         }

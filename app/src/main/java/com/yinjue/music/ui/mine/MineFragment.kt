@@ -29,6 +29,7 @@ import com.yinjue.music.update.ApkInstaller
 import com.yinjue.music.update.UpdateManager
 import com.yinjue.music.update.UpdateRoute
 import com.yinjue.music.update.UpdateState
+import com.yinjue.music.util.ApiSourceStore
 import com.yinjue.music.util.Format
 import com.yinjue.music.util.ThemeColors
 import com.yinjue.music.util.ThemeStore
@@ -75,12 +76,14 @@ class MineFragment : Fragment() {
 
         binding.rowPlaylist.setOnClickListener { onPlaylistRowClick() }
         binding.rowTheme.setOnClickListener { chooseTheme() }
+        binding.rowDataSource.setOnClickListener { chooseDataSource() }
         binding.rowRoute.setOnClickListener { toggleRoute() }
         binding.rowUpdate.setOnClickListener { onUpdateRowClick() }
         binding.rowClean.setOnClickListener { onCleanClick() }
         binding.rowSource.setOnClickListener { editSource() }
 
         binding.tvThemeSub.text = ThemeStore.labelOf(requireContext())
+        refreshDataSource()
         refreshRoute()
 
         observeState()
@@ -357,6 +360,74 @@ class MineFragment : Fragment() {
                 dialog.dismiss()
                 Toast.makeText(ctx, R.string.mine_theme_saved, Toast.LENGTH_SHORT).show()
                 activity?.recreate()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    /** 数据源单选：主源 nxvav（默认）/ 备用源自建 API；附带修改备用源地址入口 */
+    private fun chooseDataSource() {
+        val ctx = context ?: return
+        val options = ApiSourceStore.options
+        val checked = options.indexOfFirst { it.id == ApiSourceStore.current(ctx) }.coerceAtLeast(0)
+        val labels = options.map { "${it.label}\n${it.summary}" }.toTypedArray()
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.mine_source_dialog_title)
+            .setSingleChoiceItems(labels, checked) { dialog, which ->
+                val option = options[which]
+                ApiSourceStore.set(ctx, option.id)
+                dialog.dismiss()
+                refreshDataSource()
+                Toast.makeText(
+                    ctx,
+                    getString(R.string.mine_source_saved, option.label),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNeutralButton(R.string.mine_source_edit) { _, _ -> editBackupBase() }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun refreshDataSource() {
+        val b = _binding ?: return
+        val ctx = b.root.context
+        b.tvDataSourceSub.text = ApiSourceStore.labelOf(ctx)
+        b.tvDataSourceAction.text = getString(R.string.mine_source_action)
+    }
+
+    /** 备用源域名由平台分配，可能变化，允许在 App 内直接改而不用重编译 */
+    private fun editBackupBase() {
+        val ctx = context ?: return
+        val density = resources.displayMetrics.density
+        val pad = (16 * density).toInt()
+        val input = EditText(ctx).apply {
+            setText(ApiSourceStore.backupBase(ctx))
+            hint = getString(R.string.mine_source_base_hint)
+            setSingleLine(false)
+            minLines = 2
+            textSize = 12f
+            setTextColor(ThemeColors.textPrimary(ctx))
+            setHintTextColor(ThemeColors.textDim(ctx))
+            setPadding(pad, pad / 2, pad, pad / 2)
+            setSelection(text.length)
+        }
+        val wrapper = FrameLayout(ctx).apply {
+            setPadding(pad / 2, pad / 4, pad / 2, 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.mine_source_base_title)
+            .setMessage(R.string.mine_source_base_tip)
+            .setView(wrapper)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val url = input.text.toString().trim().trimEnd('/')
+                if (url.isNotEmpty() && !url.startsWith("http")) {
+                    Toast.makeText(ctx, R.string.mine_source_base_invalid, Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                ApiSourceStore.setBackupBase(ctx, url)
+                Toast.makeText(ctx, R.string.mine_source_base_saved, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.action_cancel, null)
             .show()

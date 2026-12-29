@@ -1,9 +1,9 @@
 {
-  "versionCode": 18,
-  "versionName": "1.0.17",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.17/yinjue-1.0.17.apk",
-  "size": 3836093,
-  "changelog": "- fix: v1.0.17 歌词点句跳转时间/点空白返回唱片 + 唱针层级修正\n- fix: v1.0.16 播放页闪退加固（Outline零尺寸/动画/协程/服务绑定异常隔离）",
+  "versionCode": 19,
+  "versionName": "1.0.18",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.18/yinjue-1.0.18.apk",
+  "size": 3847358,
+  "changelog": "- feat: v1.0.18 设置中切换音乐数据源（主源 nxvav / 备用源自建 NeteaseCloudMusicApi），备用源地址可编辑\n- fix: v1.0.17 歌词点句跳转时间/点空白返回唱片 + 唱针层级修正",
   "force": false,
   "minVersionCode": 0
 }

@@ -198,6 +198,67 @@
             android:layout_height="1dp"
             android:background="?attr/yinLine" />
 
+        <!-- 数据源：主源 nxvav / 备用源自建 API -->
+        <LinearLayout
+            android:id="@+id/row_data_source"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:contentDescription="@string/mine_source_title"
+                android:src="@drawable/ic_server"
+                app:tint="?attr/yinTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mine_source_title"
+                    android:textColor="?attr/yinTextPrimary"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_data_source_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/mine_source_tip"
+                    android:textColor="?attr/yinTextDim"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_data_source_action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="?attr/yinAccent"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
+
         <!-- 下载线路：GitHub 直连 / gh-proxy 中转 -->
         <LinearLayout
             android:id="@+id/row_route"
