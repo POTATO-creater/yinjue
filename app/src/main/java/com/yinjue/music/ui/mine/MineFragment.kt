@@ -26,6 +26,7 @@ import com.yinjue.music.data.remote.NcmClient
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.databinding.FragmentMineBinding
 import com.yinjue.music.ui.auth.QrLoginDialog
+import com.yinjue.music.ui.ncm.OnlineHubActivity
 import com.yinjue.music.ui.playlist.PlaylistActivity
 import com.yinjue.music.ui.playlist.PlaylistPicker
 import com.yinjue.music.update.ApkInstaller
@@ -81,6 +82,7 @@ class MineFragment : Fragment() {
 
         binding.rowPlaylist.setOnClickListener { onPlaylistRowClick() }
         binding.rowAccount.setOnClickListener { onAccountRowClick() }
+        binding.rowOnline.setOnClickListener { startActivity(Intent(requireContext(), OnlineHubActivity::class.java)) }
         binding.rowQuality.setOnClickListener { chooseQuality() }
         binding.rowTheme.setOnClickListener { chooseTheme() }
         binding.rowDataSource.setOnClickListener { chooseDataSource() }
@@ -357,7 +359,7 @@ class MineFragment : Fragment() {
         val b = _binding ?: return
         val ctx = b.root.context
         if (AuthCookieStore.isLoggedIn(ctx)) {
-            b.tvAccountSub.text = AuthCookieStore.nickname(ctx).ifBlank { getString(R.string.auth_logged_in) }
+            b.tvAccountSub.text = getString(R.string.auth_logged_in, AuthCookieStore.nickname(ctx).ifBlank { "网易云用户" })
             b.tvAccountAction.text = getString(R.string.auth_logout)
         } else {
             b.tvAccountSub.text = getString(R.string.auth_login_hint)

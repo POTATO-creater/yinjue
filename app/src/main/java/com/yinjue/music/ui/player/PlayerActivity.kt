@@ -518,6 +518,12 @@ class PlayerActivity : AppCompatActivity() {
             if (added) R.string.favorited else R.string.unfavorited,
             Toast.LENGTH_SHORT
         ).show()
+        // 登录态下同步红心到网易云账号（失败不影响本地收藏）
+        if (song.id.isNotBlank() && NcmClient.isBackup(this) && com.yinjue.music.util.AuthCookieStore.isLoggedIn(this)) {
+            lifecycleScope.launch {
+                runCatching { com.yinjue.music.data.remote.NcmUserApi.like(this@PlayerActivity, song.id, added) }
+            }
+        }
     }
 
     private fun updateFavoriteIcon(song: Song) {

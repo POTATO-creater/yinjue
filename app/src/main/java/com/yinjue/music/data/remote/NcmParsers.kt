@@ -103,6 +103,16 @@ object NcmParsers {
         )
     }
 
+    fun ranks(json: String): List<NcmHit> = obj(json)?.arr("list").orEmpty().mapNotNull { el ->
+        val o = el.asJsonObjectOrNull() ?: return@mapNotNull null
+        val id = o.str("id").takeIf { it.isNotBlank() && it != "0" } ?: return@mapNotNull null
+        val name = o.str("name")
+        if (name.isBlank()) return@mapNotNull null
+        val sub = listOf(o.str("updateFrequency"), o.str("description"))
+            .firstOrNull { it.isNotBlank() }.orEmpty()
+        NcmHit(id, name, sub, o.str("coverImgUrl"), "rank_tracks")
+    }
+
     fun lyricBundle(json: String): NcmLyricApi.LyricBundle {
         val o = obj(json) ?: return NcmLyricApi.LyricBundle(null, null)
         return NcmLyricApi.LyricBundle(

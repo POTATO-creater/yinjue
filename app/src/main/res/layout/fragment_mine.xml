@@ -202,6 +202,64 @@
             android:layout_height="1dp"
             android:background="?attr/yinLine" />
 
+        <!-- 网易云在线：每日推荐 / 私人 FM / 喜欢 / 排行榜等 -->
+        <LinearLayout
+            android:id="@+id/row_online"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:contentDescription="@string/online_hub_title"
+                android:src="@drawable/ic_cloud"
+                app:tint="?attr/yinTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/online_hub_title"
+                    android:textColor="?attr/yinTextPrimary"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/online_hub_tip"
+                    android:textColor="?attr/yinTextDim"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/online_hub_enter"
+                android:textColor="?attr/yinAccent"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
+
         <!-- 播放音质：标准 / 极高 / 无损 / Hi-Res -->
         <LinearLayout
             android:id="@+id/row_quality"

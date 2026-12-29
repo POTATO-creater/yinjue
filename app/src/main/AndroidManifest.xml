@@ -81,6 +81,12 @@
             android:launchMode="singleTop"
             android:parentActivityName=".ui.MainActivity" />
 
+        <activity
+            android:name=".ui.ncm.OnlineHubActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.MainActivity" />
+
         <!-- Media3 播放服务：锁屏/通知控制都靠它 -->
         <service
             android:name=".player.PlaybackService"

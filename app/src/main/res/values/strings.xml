@@ -200,13 +200,36 @@
     <string name="auth_login_ok">已登录：%1$s</string>
     <string name="auth_login">扫码登录</string>
     <string name="auth_login_hint">登录后可用每日推荐、红心同步等</string>
-    <string name="auth_logged_in">已登录网易云账号</string>
+    <string name="auth_logged_in">已登录：%1$s</string>
     <string name="auth_logout">退出登录</string>
     <string name="auth_logout_title">退出登录</string>
     <string name="auth_logout_body">退出后本机保存的登录凭据会被清除，已下载到手机的音乐不受影响。</string>
     <string name="auth_logged_out">已退出登录</string>
     <string name="auth_need_backup_title">需要切换数据源</string>
     <string name="auth_need_backup_body">扫码登录由自建 API 提供，需要先把数据源切到「备用源 · 自建 API」。现在切换吗？</string>
+
+    <!-- 网易云在线功能入口 -->
+    <string name="online_hub_title">网易云在线</string>
+    <string name="online_hub_tip">每日推荐、私人 FM、排行榜等在线能力（需备用源）</string>
+    <string name="online_hub_enter">进入</string>
+    <string name="online_need_login">这个功能需要登录网易云账号</string>
+    <string name="online_load_failed">暂时拉不到内容，稍后再试</string>
+    <string name="online_fm_loading">正在准备私人 FM…</string>
+    <string name="online_daily">每日推荐</string>
+    <string name="online_daily_sub">每天 30 首，按口味更新</string>
+    <string name="online_fm">私人 FM</string>
+    <string name="online_fm_sub">连续播放，越听越懂你</string>
+    <string name="online_liked">我喜欢的音乐</string>
+    <string name="online_liked_sub">与网易云账号红心同步</string>
+    <string name="online_user_playlists">我的网易云歌单</string>
+    <string name="online_user_playlists_sub">一键设为音掘的「我的歌单」</string>
+    <string name="online_rank">官方排行榜</string>
+    <string name="online_rank_sub">飙升榜、新歌榜、热歌榜等</string>
+    <string name="online_set_my_playlist">设为我的歌单</string>
+    <string name="online_subscribe_playlist">收藏到网易云</string>
+    <string name="online_view_tracks">查看曲目</string>
+    <string name="online_subscribed">已收藏歌单</string>
+    <string name="online_subscribe_failed">收藏失败，检查登录状态或稍后再试</string>
 
     <!-- 音质档位 -->
     <string name="quality_title">播放音质</string>
