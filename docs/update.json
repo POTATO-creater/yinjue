@@ -3,7 +3,7 @@
   "versionName": "1.0.19",
   "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.19/yinjue-1.0.19.apk",
   "size": 3899947,
-  "changelog": "- feat: v1.0.19 第一步 8 项新功能（扫码登录、搜索建议/热搜、音质切换、歌词翻译/副歌、歌单全量曲目、歌曲评论、全类型搜索）",
+  "changelog": "- feat: v1.0.19 三步扩展第一步：扫码登录/搜索建议热搜/音质/歌词翻译副歌/歌单全量/评论/全类型搜索",
   "force": false,
   "minVersionCode": 0
 }
