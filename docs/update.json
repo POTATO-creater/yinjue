@@ -1,9 +1,9 @@
 {
-  "versionCode": 21,
-  "versionName": "1.0.20",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.20/yinjue-1.0.20.apk",
-  "size": 3923599,
-  "changelog": "- feat: v1.0.20 三步扩展第二步：每日推荐/私人FM/红心同步/用户歌单/收藏/歌手专辑/排行榜",
+  "versionCode": 22,
+  "versionName": "1.0.21",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.21/yinjue-1.0.21.apk",
+  "size": 3934011,
+  "changelog": "- feat: v1.0.21 三步扩展第三步：相似歌曲/最近播放/听歌排行/精品歌单/新碟/听歌打卡/搜索历史与清空",
   "force": false,
   "minVersionCode": 0
 }
