@@ -3,7 +3,7 @@
   "versionName": "1.0.18",
   "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.18/yinjue-1.0.18.apk",
   "size": 3847358,
-  "changelog": "- feat: v1.0.18 设置中切换音乐数据源（主源 nxvav / 备用源自建 NeteaseCloudMusicApi），备用源地址可编辑\n- fix: v1.0.17 歌词点句跳转时间/点空白返回唱片 + 唱针层级修正",
+  "changelog": "- feat: v1.0.18 设置中切换音乐数据源（主源/备用源）+ 备用源地址可编辑",
   "force": false,
   "minVersionCode": 0
 }
