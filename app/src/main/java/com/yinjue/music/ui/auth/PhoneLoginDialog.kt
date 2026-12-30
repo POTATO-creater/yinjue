@@ -35,11 +35,11 @@ object PhoneLoginDialog {
         val pad = (20 * density).toInt()
         val gap = (10 * density).toInt()
 
-        fun input(hint: String): EditText = EditText(context).apply {
+        fun input(hint: String, phone: Boolean = false): EditText = EditText(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             this.hint = hint
             textSize = 14f
-            inputType = InputType.TYPE_CLASS_NUMBER
+            inputType = if (phone) InputType.TYPE_CLASS_PHONE else InputType.TYPE_CLASS_NUMBER
             setTextColor(ThemeColors.textPrimary(context))
             setHintTextColor(ThemeColors.textDim(context))
             background = GradientDrawable().apply {
@@ -51,7 +51,7 @@ object PhoneLoginDialog {
             importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
         }
 
-        val etPhone = input(context.getString(R.string.auth_phone_hint))
+        val etPhone = input(context.getString(R.string.auth_phone_hint), phone = true)
         val etCaptcha = input(context.getString(R.string.auth_captcha_hint))
         val btnSend = Button(context).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -83,6 +83,19 @@ object PhoneLoginDialog {
             addView(tvStatus)
         }
 
+        /** 清洗输入并回填，让用户看到实际提交的号码；格式不对时给出具体原因 */
+        fun readPhone(): String? {
+            val raw = etPhone.text.toString()
+            val phone = NcmPhoneAuthApi.normalizePhone(raw)
+            if (phone != raw) etPhone.setText(phone)
+            val error = NcmPhoneAuthApi.phoneError(phone)
+            if (error != null) {
+                tvStatus.text = error
+                return null
+            }
+            return phone
+        }
+
         var countdownJob: Job? = null
         var loginJob: Job? = null
 
@@ -95,11 +108,7 @@ object PhoneLoginDialog {
             .create()
 
         btnSend.setOnClickListener {
-            val phone = etPhone.text.toString().trim()
-            if (!NcmPhoneAuthApi.isPhoneValid(phone)) {
-                tvStatus.text = context.getString(R.string.auth_phone_invalid)
-                return@setOnClickListener
-            }
+            val phone = readPhone() ?: return@setOnClickListener
             countdownJob?.cancel()
             countdownJob = owner.lifecycleScope.launch {
                 tvStatus.text = context.getString(R.string.auth_sending_captcha)
@@ -125,12 +134,8 @@ object PhoneLoginDialog {
         dialog.setOnShowListener {
             dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener {
-                    val phone = etPhone.text.toString().trim()
+                    val phone = readPhone() ?: return@setOnClickListener
                     val captcha = etCaptcha.text.toString().trim()
-                    if (!NcmPhoneAuthApi.isPhoneValid(phone)) {
-                        tvStatus.text = context.getString(R.string.auth_phone_invalid)
-                        return@setOnClickListener
-                    }
                     if (captcha.length < 4) {
                         tvStatus.text = context.getString(R.string.auth_captcha_invalid)
                         return@setOnClickListener

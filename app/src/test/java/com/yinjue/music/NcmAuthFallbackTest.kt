@@ -39,6 +39,21 @@ class NcmAuthFallbackTest {
     }
 
     @Test
+    fun phoneNormalizationAndSpecificErrors() {
+        assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("+86 138 0013 8000"))
+        assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("8613800138000"))
+        assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("138-0013-8000"))
+        assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("１３８００１３８０００"))
+        assertTrue(NcmPhoneAuthApi.isPhoneValid("+86 138 0013 8000"))
+        assertEquals(null, NcmPhoneAuthApi.phoneError("8613800138000"))
+        assertEquals(null, NcmPhoneAuthApi.phoneError("13800138000"))
+        assertTrue(NcmPhoneAuthApi.phoneError("1380013800")!!.contains("11 位"))
+        assertTrue(NcmPhoneAuthApi.phoneError("12800138000")!!.contains("第 2 位"))
+        assertTrue(NcmPhoneAuthApi.phoneError("23800138000")!!.contains("以 1 开头"))
+        assertTrue(NcmPhoneAuthApi.phoneError("  ")!!.contains("请输入手机号"))
+    }
+
+    @Test
     fun invalidInputRejectedBeforeNetwork() = runBlocking {
         val ctx = RuntimeEnvironment.getApplication()
         assertTrue(NcmPhoneAuthApi.sendCaptcha(ctx, "12345").isFailure)
