@@ -198,7 +198,7 @@
     <string name="auth_qr_expired">二维码已过期，请重新点开</string>
     <string name="auth_qr_failed">暂时连不上登录服务，稍后再试</string>
     <string name="auth_login_ok">已登录：%1$s</string>
-    <string name="auth_login">扫码登录</string>
+    <string name="auth_login">登录</string>
     <string name="auth_login_hint">登录后可用每日推荐、红心同步等</string>
     <string name="auth_logged_in">已登录：%1$s</string>
     <string name="auth_logout">退出登录</string>
@@ -209,11 +209,14 @@
     <string name="auth_need_backup_body">扫码登录由自建 API 提供，需要先把数据源切到「备用源 · 自建 API」。现在切换吗？</string>
 
     <!-- 登录方式选择、手机号验证码与 Cookie 导入 -->
+    <string name="auth_account_title">网易云账号登录</string>
     <string name="auth_entry_title">登录网易云</string>
-    <string name="auth_entry_desc">扫码被网易云 App 拦截时，可改用手机号验证码或直接导入 Cookie；三条路共用同一份登录态。</string>
     <string name="auth_entry_phone">手机号验证码登录（推荐）</string>
+    <string name="auth_entry_phone_sub">直接收短信验证码，不依赖网易云 App</string>
     <string name="auth_entry_qr">扫码登录（网易云 App）</string>
+    <string name="auth_entry_qr_sub">用网易云 App 扫一扫确认</string>
     <string name="auth_entry_cookie">导入 Cookie</string>
+    <string name="auth_entry_cookie_sub">粘贴 MUSIC_U 手动导入登录态</string>
     <string name="auth_switch_login">换一种登录方式</string>
     <string name="auth_phone_title">手机号验证码登录</string>
     <string name="auth_phone_desc">直接通过自建 API 收验证码登录，不需要打开网易云 App。</string>
