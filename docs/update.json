@@ -1,9 +1,9 @@
 {
-  "versionCode": 23,
-  "versionName": "1.0.22",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.22/yinjue-1.0.22.apk",
-  "size": 3953751,
-  "changelog": "- feat: v1.0.22 登录兜底：手机号验证码登录 + Cookie 导入 + 统一登录入口\n- docs: 补全 v1.0.21 交付记录",
+  "versionCode": 24,
+  "versionName": "1.0.23",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.23/yinjue-1.0.23.apk",
+  "size": 3955603,
+  "changelog": "- fix: v1.0.23 修复登录方式弹窗选项不显示，改用自定义三按钮行\n- docs: 补全 v1.0.22 交付记录",
   "force": false,
   "minVersionCode": 0
 }
