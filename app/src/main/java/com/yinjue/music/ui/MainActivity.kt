@@ -1,12 +1,16 @@
 package com.yinjue.music.ui
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -22,11 +26,14 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import coil.Coil
 import coil.load
+import coil.request.ImageRequest
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.yinjue.music.BuildConfig
 import com.yinjue.music.R
+import com.yinjue.music.data.model.Song
 import com.yinjue.music.databinding.ActivityMainBinding
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.discover.DiscoverFragment
@@ -34,6 +41,7 @@ import com.yinjue.music.ui.library.MusicHubFragment
 import com.yinjue.music.ui.mine.MineFragment
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.podcast.PodcastFragment
+import com.yinjue.music.util.ColorArt
 import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.MainThreadWatchdog
 import com.yinjue.music.util.StartupTimer
@@ -62,6 +70,13 @@ class MainActivity : AppCompatActivity() {
 
     /** 崩溃 / 自愈 / 启动慢弹窗一次只弹一个，避免窗口叠在一起 */
     private var diagnosticDialogShown = false
+
+    /** 主界面氛围层（v1.0.27）：当前风格 + 封面取色缓存 + 过渡/呼吸动画 */
+    private var ambientStyle = ThemeStore.STYLE_CLASSIC
+    private var ambientPic = ""
+    private var ambientBase = 0
+    private var ambientAnim: ValueAnimator? = null
+    private var ambientBreath: ValueAnimator? = null
 
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -95,6 +110,7 @@ class MainActivity : AppCompatActivity() {
         CrashHandler.markStage("MainActivity 装配界面")
         setupBottomNav()
         setupMiniPlayer()
+        setupAmbient()
         observePlayer()
         StartupTimer.mark(StartupTrace.Stage.ACTIVITY_SETUP)
 
@@ -304,11 +320,119 @@ class MainActivity : AppCompatActivity() {
         mini.miniNext.setOnClickListener { PlayerHolder.next() }
     }
 
+    // ---------------- 主界面氛围层（v1.0.27） ----------------
+
+    /**
+     * 按当前风格铺设 v_main_ambient：
+     * - 黑胶夜听：顶部一层暗红光晕，轻微呼吸；
+     * - 沉浸动态：先铺主题光晕，随后跟随当前歌曲封面取色渐变过渡；
+     * - 清透日间 / 经典配色：隐藏，保持干净的纯色底。
+     */
+    private fun setupAmbient() {
+        runCatching {
+            ambientStyle = ThemeStore.styleOf(this)
+            binding.vMainAmbient.visibility = View.VISIBLE
+            when (ambientStyle) {
+                ThemeStore.STYLE_VINYL -> {
+                    val glow = ThemeColors.resolve(this, R.attr.yinGlow)
+                    binding.vMainAmbient.background = GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(ColorArt.withAlpha(glow, 0x8C), Color.TRANSPARENT)
+                    )
+                }
+                ThemeStore.STYLE_IMMERSIVE -> {
+                    ambientBase = ThemeColors.resolve(this, R.attr.yinGlow)
+                    applyAmbientColor(ambientBase)
+                }
+                else -> binding.vMainAmbient.visibility = View.GONE
+            }
+        }
+    }
+
+    /** 只在播放中才让氛围层呼吸：暂停时停在最亮，省电也避免无意义刷新 */
+    private fun updateAmbientBreath(playing: Boolean) {
+        runCatching {
+            if (ambientStyle != ThemeStore.STYLE_VINYL && ambientStyle != ThemeStore.STYLE_IMMERSIVE) return
+            if (playing) {
+                val min = if (ambientStyle == ThemeStore.STYLE_VINYL) 0.55f else 0.78f
+                startAmbientBreath(min)
+            } else {
+                ambientBreath?.cancel()
+                ambientBreath = null
+                binding.vMainAmbient.alpha = 1f
+            }
+        }
+    }
+
+    /** 缓慢明暗呼吸，让光晕/渐变有「流动」感 */
+    private fun startAmbientBreath(minAlpha: Float) {
+        runCatching {
+            ambientBreath?.cancel()
+            binding.vMainAmbient.alpha = 1f
+            ambientBreath = ValueAnimator.ofFloat(1f, minAlpha, 1f).apply {
+                duration = 5200L
+                repeatCount = ValueAnimator.INFINITE
+                start()
+            }
+        }
+    }
+
+    private fun applyAmbientColor(base: Int) {
+        val bg = ThemeColors.resolve(this, R.attr.yinBg)
+        binding.vMainAmbient.background = ColorArt.ambient(base, bg, 0.42f, 0.86f)
+    }
+
+    /** 沉浸动态：跟着当前歌曲封面取色，700ms 平滑过渡到新颜色 */
+    private fun updateAmbientFor(song: Song?) {
+        if (ambientStyle != ThemeStore.STYLE_IMMERSIVE) return
+        val pic = song?.pic.orEmpty()
+        if (pic.isBlank() || pic == ambientPic) return
+        ambientPic = pic
+        lifecycleScope.launch {
+            runCatching {
+                val request = ImageRequest.Builder(this@MainActivity)
+                    .data(pic)
+                    .size(48)
+                    .allowHardware(false)
+                    .build()
+                val drawable = Coil.imageLoader(this@MainActivity).execute(request).drawable
+                val bitmap = (drawable as? BitmapDrawable)?.bitmap ?: return@runCatching
+                if (isFinishing || isDestroyed) return@runCatching
+                val color = ColorArt.averageColor(bitmap) ?: return@runCatching
+                animateAmbientTo(color)
+            }
+        }
+    }
+
+    private fun animateAmbientTo(target: Int) {
+        if (ambientStyle != ThemeStore.STYLE_IMMERSIVE) return
+        val from = ambientBase
+        if (from == target) return
+        ambientAnim?.cancel()
+        ambientAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 700L
+            addUpdateListener { anim ->
+                ambientBase = ColorArt.blend(from, target, anim.animatedValue as Float)
+                applyAmbientColor(ambientBase)
+            }
+            start()
+        }
+    }
+
+    override fun onDestroy() {
+        runCatching {
+            ambientAnim?.cancel()
+            ambientBreath?.cancel()
+        }
+        super.onDestroy()
+    }
+
     private fun observePlayer() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     PlayerHolder.current.collect { song ->
+                        updateAmbientFor(song)
                         val mini = binding.miniPlayer
                         if (song == null) {
                             mini.miniRoot.visibility = View.GONE
@@ -336,6 +460,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 launch {
                     PlayerHolder.isPlaying.collect { playing ->
+                        updateAmbientBreath(playing)
                         binding.miniPlayer.miniToggle.setImageResource(
                             if (playing) R.drawable.ic_pause else R.drawable.ic_play
                         )

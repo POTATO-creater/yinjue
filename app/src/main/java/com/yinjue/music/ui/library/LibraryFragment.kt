@@ -21,6 +21,7 @@ import com.yinjue.music.databinding.FragmentLibraryBinding
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.util.Format
+import com.yinjue.music.util.StyleKit
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.io.File
@@ -54,6 +55,7 @@ class LibraryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        StyleKit.applyHero(binding.tvTitle)
 
         adapter = LibraryAdapter(
             onPlay = { track, index -> playFrom(index) },

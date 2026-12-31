@@ -22,6 +22,7 @@ import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.util.Format
+import com.yinjue.music.util.StyleKit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -94,6 +95,7 @@ class DownloadFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        StyleKit.applyHero(binding.tvTitle)
 
         adapter = DownloadAdapter(
             onAction = { task -> onTaskAction(task) },

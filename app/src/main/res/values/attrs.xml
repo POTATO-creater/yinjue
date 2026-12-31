@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        音掘的语义颜色属性。
+        音掘的语义颜色属性与风格开关。
         布局与代码统一引用 ?attr/yin*，而不是写死 @color/xxx，
-        这样切换配色（暗色/明亮/蓝/绿/红）时只需换一套 Theme，所有界面同步生效。
+        这样切换配色（黑胶夜听 / 清透日间 / 沉浸动态 / 蓝 / 绿 / 绯红）时
+        只需换一套 Theme，所有界面同步生效。
     -->
     <declare-styleable name="YinJueTheme">
         <attr name="yinBg" format="color" />
@@ -21,5 +22,19 @@
         <attr name="yinTrack" format="color" />
         <attr name="yinLauncherBg" format="color" />
         <attr name="yinLight" format="boolean" />
+
+        <!-- 光晕色：黑胶夜听的暗红光晕、沉浸动态的默认光晕、经典配色的同色系光晕 -->
+        <attr name="yinGlow" format="color" />
+
+        <!-- 风格类型：决定代码里启用哪套质感/动效（色值仍走同一套语义色） -->
+        <attr name="yinStyle" format="enum">
+            <enum name="vinyl" value="0" />
+            <enum name="paper" value="1" />
+            <enum name="immersive" value="2" />
+            <enum name="classic" value="3" />
+        </attr>
+
+        <!-- 沉浸动态：状态栏透明，内容需要让出状态栏高度（只有它设为 true） -->
+        <attr name="yinFitsSystem" format="boolean" />
     </declare-styleable>
 </resources>

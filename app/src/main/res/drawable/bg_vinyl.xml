@@ -1,38 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     黑胶唱片：多层同心细环模拟唱片纹路，中心留给封面图。
+    v1.0.27 在纹路上加了一层斜向高光，让黑胶有真实的反光质感；
     黑胶本身是黑色的，不随主题变色；主题只影响背景、文字与强调色。
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="#FF0D0C0B" />
+            <solid android:color="#FF0C0B0A" />
             <stroke android:width="1dp" android:color="#FF2E2A27" />
         </shape>
     </item>
-    <item android:bottom="10dp" android:left="10dp" android:right="10dp" android:top="10dp">
+    <item android:bottom="7dp" android:left="7dp" android:right="7dp" android:top="7dp">
         <shape android:shape="oval">
             <stroke android:width="1dp" android:color="#FF1E1C1A" />
         </shape>
     </item>
-    <item android:bottom="20dp" android:left="20dp" android:right="20dp" android:top="20dp">
+    <item android:bottom="13dp" android:left="13dp" android:right="13dp" android:top="13dp">
         <shape android:shape="oval">
             <stroke android:width="1dp" android:color="#FF262320" />
         </shape>
     </item>
-    <item android:bottom="30dp" android:left="30dp" android:right="30dp" android:top="30dp">
+    <item android:bottom="19dp" android:left="19dp" android:right="19dp" android:top="19dp">
         <shape android:shape="oval">
             <stroke android:width="1dp" android:color="#FF1C1A18" />
         </shape>
     </item>
-    <item android:bottom="40dp" android:left="40dp" android:right="40dp" android:top="40dp">
+    <item android:bottom="25dp" android:left="25dp" android:right="25dp" android:top="25dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#FF2A2724" />
+        </shape>
+    </item>
+    <item android:bottom="31dp" android:left="31dp" android:right="31dp" android:top="31dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#FF1E1C1A" />
+        </shape>
+    </item>
+    <item android:bottom="37dp" android:left="37dp" android:right="37dp" android:top="37dp">
         <shape android:shape="oval">
             <stroke android:width="1dp" android:color="#FF262320" />
         </shape>
     </item>
-    <item android:bottom="50dp" android:left="50dp" android:right="50dp" android:top="50dp">
+    <item android:bottom="43dp" android:left="43dp" android:right="43dp" android:top="43dp">
         <shape android:shape="oval">
-            <stroke android:width="1dp" android:color="#FF1E1C1A" />
+            <stroke android:width="1dp" android:color="#FF1C1A18" />
+        </shape>
+    </item>
+    <item android:bottom="49dp" android:left="49dp" android:right="49dp" android:top="49dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#FF262320" />
+        </shape>
+    </item>
+    <!-- 斜向高光：模拟唱片表面的反光 -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:centerX="0.34"
+                android:centerY="0.28"
+                android:endColor="#00FFFFFF"
+                android:gradientRadius="140dp"
+                android:startColor="#2BFFFFFF"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- 中心唱盘区（盖住高光中心，让封面周围更干净） -->
+    <item android:bottom="58dp" android:left="58dp" android:right="58dp" android:top="58dp">
+        <shape android:shape="oval">
+            <solid android:color="#FF0A0908" />
         </shape>
     </item>
 </layer-list>

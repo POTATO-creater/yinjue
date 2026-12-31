@@ -1,46 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    主界面。
+    v1.0.27 起根布局改成 FrameLayout：
+    - v_main_ambient 在内容下层：黑胶夜听时是顶部暗红光晕，沉浸动态时是跟随封面取色的渐变；
+    - main_content 承载原有内容，沉浸动态下通过 fitsSystemWindows 让出透明状态栏高度，
+      ambient 层则延伸铺满状态栏区域。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/yinBg"
-    android:orientation="vertical">
+    android:background="?attr/yinBg">
 
-    <FrameLayout
-        android:id="@+id/fragment_container"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <!-- 迷你播放条：有歌在放时才显示 -->
-    <include
-        android:id="@+id/mini_player"
-        layout="@layout/view_mini_player" />
-
+    <!-- 氛围光晕层（代码里按当前风格绘制） -->
     <View
+        android:id="@+id/v_main_ambient"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?attr/yinLine" />
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent" />
 
-    <!--
-        底部导航用 TabLayout 而不是 BottomNavigationView：
-        后者在 Material 里有「最多 5 项」的硬限制。
-        现在 4 个页签（发现/播客/音乐库/我的），其中发现含推荐+搜索、音乐库含下载+本地。
-        页签在代码里动态 addTab（见 MainActivity.setupBottomNav），图标与文字用 selector 着色。
-    -->
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/bottom_nav"
+    <LinearLayout
+        android:id="@+id/main_content"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="?attr/yinBg"
-        app:tabIndicatorHeight="0dp"
-        app:tabIconTint="@color/nav_item"
-        app:tabTextColor="@color/nav_item"
-        app:tabRippleColor="?attr/yinSurface2"
-        app:tabMode="fixed"
-        app:tabGravity="fill"
-        app:tabMinWidth="0dp"
-        app:tabPaddingStart="2dp"
-        app:tabPaddingEnd="2dp" />
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="?attr/yinFitsSystem"
+        android:orientation="vertical">
 
-</LinearLayout>
+        <FrameLayout
+            android:id="@+id/fragment_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- 迷你播放条：有歌在放时才显示 -->
+        <include
+            android:id="@+id/mini_player"
+            layout="@layout/view_mini_player" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/yinLine" />
+
+        <!--
+            底部导航用 TabLayout 而不是 BottomNavigationView：
+            后者在 Material 里有「最多 5 项」的硬限制。
+            现在 4 个页签（发现/播客/音乐库/我的），其中发现含推荐+搜索、音乐库含下载+本地。
+            页签在代码里动态 addTab（见 MainActivity.setupBottomNav），图标与文字用 selector 着色。
+        -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/bottom_nav"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="?attr/yinBg"
+            app:tabIndicatorHeight="0dp"
+            app:tabIconTint="@color/nav_item"
+            app:tabTextColor="@color/nav_item"
+            app:tabRippleColor="?attr/yinSurface2"
+            app:tabMode="fixed"
+            app:tabGravity="fill"
+            app:tabMinWidth="0dp"
+            app:tabPaddingStart="2dp"
+            app:tabPaddingEnd="2dp" />
+    </LinearLayout>
+
+</FrameLayout>

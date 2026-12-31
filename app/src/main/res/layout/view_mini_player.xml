@@ -3,7 +3,7 @@
     android:id="@+id/mini_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/yinSurface"
+    android:background="@drawable/bg_glass_bar"
     android:orientation="vertical"
     android:visibility="gone">
 

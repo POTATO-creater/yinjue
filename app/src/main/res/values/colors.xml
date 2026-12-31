@@ -1,48 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        五套配色的具体色值。
-        每套的语义都一一对应（bg / surface / surface2 / line / line2 /
+        配色的具体色值。
+
+        三套主风格（v1.0.27 起）：
+        1. 黑胶夜听 · 暗   —— 深炭黑底 + 暗红呼吸光晕
+        2. 清透日间 · 纸白 —— 暖白纸感 + 墨黑文字 + 朱红点缀
+        3. 沉浸动态 · 封面流色 —— 深色中性底，光晕由封面取色驱动
+        另有 蓝 / 绿 / 绯红 三套经典配色保留。
+
+        每套的语义一一对应（bg / surface / surface2 / line / line2 /
         text_primary / text_secondary / text_dim / accent / orange / green /
-        gold / track / launcher_bg），由 themes.xml 映射到 ?attr/yin*。
+        gold / track / launcher_bg / glow），由 themes.xml 映射到 ?attr/yin*。
         改配色只改这里，不动任何布局。
 
-        默认（暗色·暖炭）沿用原先的无前缀名字，兼容历史引用与启动窗口。
+        默认（黑胶夜听）沿用原先的无前缀名字，兼容历史引用与启动窗口。
     -->
 
-    <!-- 暗色 · 暖炭（默认） -->
-    <color name="bg">#FF171412</color>
-    <color name="surface">#FF211D1A</color>
-    <color name="surface2">#FF2B2622</color>
-    <color name="line">#FF332D28</color>
-    <color name="line2">#FF3D3630</color>
-    <color name="text_primary">#FFF0EAE4</color>
-    <color name="text_secondary">#FF9C928A</color>
-    <color name="text_dim">#FF6B625B</color>
-    <color name="red">#FFD8493C</color>
+    <!-- 1. 黑胶夜听 · 暗（默认） -->
+    <color name="bg">#FF0E0C0B</color>
+    <color name="surface">#FF191513</color>
+    <color name="surface2">#FF231D1A</color>
+    <color name="line">#FF2C2521</color>
+    <color name="line2">#FF3A312B</color>
+    <color name="text_primary">#FFF4EDE7</color>
+    <color name="text_secondary">#FFA2958B</color>
+    <color name="text_dim">#FF6F635A</color>
+    <color name="red">#FFE24A3D</color>
     <color name="orange">#FFE39A3B</color>
     <color name="green">#FF6F9E6F</color>
     <color name="gold">#FFD9A75A</color>
-    <color name="track">#FF2B2622</color>
-    <color name="launcher_bg">#FF1A1512</color>
+    <color name="track">#FF231D1A</color>
+    <color name="launcher_bg">#FF120F0D</color>
+    <color name="glow">#FF6A1E15</color>
 
-    <!-- 明亮 · 暖白 -->
-    <color name="light_bg">#FFF6F3EF</color>
-    <color name="light_surface">#FFFFFFFF</color>
-    <color name="light_surface2">#FFEEE9E3</color>
-    <color name="light_line">#FFE3DCD4</color>
-    <color name="light_line2">#FFD5CCC2</color>
-    <color name="light_text_primary">#FF241E1A</color>
-    <color name="light_text_secondary">#FF6E655E</color>
-    <color name="light_text_dim">#FFA0958C</color>
-    <color name="light_accent">#FFD8493C</color>
-    <color name="light_orange">#FFD98A2B</color>
-    <color name="light_green">#FF4F8A57</color>
-    <color name="light_gold">#FFB8893E</color>
-    <color name="light_track">#FFE3DCD4</color>
-    <color name="light_launcher_bg">#FFF6F3EF</color>
+    <!-- 2. 清透日间 · 纸白 -->
+    <color name="light_bg">#FFF7F3EB</color>
+    <color name="light_surface">#FFFFFDF9</color>
+    <color name="light_surface2">#FFEFE8DC</color>
+    <color name="light_line">#FFE4DBCE</color>
+    <color name="light_line2">#FFD2C5B5</color>
+    <color name="light_text_primary">#FF1D1A16</color>
+    <color name="light_text_secondary">#FF5D554C</color>
+    <color name="light_text_dim">#FF948A7E</color>
+    <color name="light_accent">#FFC4402E</color>
+    <color name="light_orange">#FFC67B24</color>
+    <color name="light_green">#FF4D7E53</color>
+    <color name="light_gold">#FFAA7C31</color>
+    <color name="light_track">#FFE4DBCE</color>
+    <color name="light_launcher_bg">#FFF7F3EB</color>
+    <color name="light_glow">#FFE7B9A8</color>
 
-    <!-- 蓝色 · 深海 -->
+    <!-- 3. 沉浸动态 · 封面流色 -->
+    <color name="imm_bg">#FF08080B</color>
+    <color name="imm_surface">#FF121319</color>
+    <color name="imm_surface2">#FF1C1E27</color>
+    <color name="imm_line">#FF242733</color>
+    <color name="imm_line2">#FF303546</color>
+    <color name="imm_text_primary">#FFF3F3F8</color>
+    <color name="imm_text_secondary">#FFA1A4B3</color>
+    <color name="imm_text_dim">#FF6B6E7E</color>
+    <color name="imm_accent">#FFE85C4F</color>
+    <color name="imm_orange">#FFEEA85C</color>
+    <color name="imm_green">#FF6BC79E</color>
+    <color name="imm_gold">#FFE0B86E</color>
+    <color name="imm_track">#FF242733</color>
+    <color name="imm_launcher_bg">#FF08080B</color>
+    <color name="imm_glow">#FF4A3578</color>
+
+    <!-- 4. 蓝色 · 深海 -->
     <color name="blue_bg">#FF0E1623</color>
     <color name="blue_surface">#FF152133</color>
     <color name="blue_surface2">#FF1D2C42</color>
@@ -57,8 +83,9 @@
     <color name="blue_gold">#FFE3BA6A</color>
     <color name="blue_track">#FF253651</color>
     <color name="blue_launcher_bg">#FF0E1623</color>
+    <color name="blue_glow">#FF2B4E86</color>
 
-    <!-- 绿色 · 松林 -->
+    <!-- 5. 绿色 · 松林 -->
     <color name="green_bg">#FF101A16</color>
     <color name="green_surface">#FF16251E</color>
     <color name="green_surface2">#FF1E3027</color>
@@ -73,8 +100,9 @@
     <color name="green_gold">#FFD6B164</color>
     <color name="green_track">#FF263D32</color>
     <color name="green_launcher_bg">#FF101A16</color>
+    <color name="green_glow">#FF215C41</color>
 
-    <!-- 红色 · 绯红（呼应网易云歌词页的红色氛围） -->
+    <!-- 6. 红色 · 绯红（呼应网易云歌词页的红色氛围） -->
     <color name="crimson_bg">#FF1F1111</color>
     <color name="crimson_surface">#FF2B1717</color>
     <color name="crimson_surface2">#FF381E1E</color>
@@ -89,6 +117,7 @@
     <color name="crimson_gold">#FFE0A465</color>
     <color name="crimson_track">#FF482626</color>
     <color name="crimson_launcher_bg">#FF1F1111</color>
+    <color name="crimson_glow">#FF6E2420</color>
 
     <color name="white">#FFFFFFFF</color>
     <color name="scrim">#B3000000</color>

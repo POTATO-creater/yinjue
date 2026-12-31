@@ -22,6 +22,7 @@ import com.yinjue.music.data.model.Song
 import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.player.PlayerActivity
+import com.yinjue.music.util.StyleKit
 import kotlinx.coroutines.launch
 
 /** 搜索页：选平台、输关键词、出结果 */
@@ -44,6 +45,7 @@ class SearchFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        StyleKit.applyHero(binding.tvLogo)
 
         adapter = SongAdapter(
             onPlay = { song -> playSong(song) },

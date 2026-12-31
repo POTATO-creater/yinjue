@@ -22,6 +22,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fitsSystemWindows="?attr/yinFitsSystem"
         android:orientation="vertical">
 
         <!-- 顶栏：下拉返回 / 歌名歌手 / 切换视图 -->
@@ -107,6 +108,17 @@
                 android:layout_height="match_parent"
                 android:clickable="true"
                 android:focusable="true">
+
+                <!--
+                    唱片背后的呼吸光晕（v1.0.27）：黑胶夜听为暗红，沉浸动态为封面取色。
+                    尺寸由代码按黑胶大小放大后设置；纸白/经典配色下不显示。
+                -->
+                <View
+                    android:id="@+id/v_glow"
+                    android:layout_width="320dp"
+                    android:layout_height="320dp"
+                    android:layout_gravity="center"
+                    android:background="@android:color/transparent" />
 
                 <!-- 黑胶唱片：尺寸由代码按可用空间设为正方形 -->
                 <FrameLayout

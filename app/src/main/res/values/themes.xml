@@ -2,8 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        五套主题共用一套 attr 语义，具体色值见 colors.xml。
+        六套主题共用一套 attr 语义，具体色值见 colors.xml。
         切换配色 = setTheme(对应 Theme) + recreate()，所有界面同步生效。
+
+        其中三套带风格开关（yinStyle）：
+        - vinyl      黑胶夜听：暗红光晕 + 黑胶纹理 + 呼吸光效
+        - paper      清透日间：纸白底 + 墨黑字 + 朱红 + 杂志大标题
+        - immersive  沉浸动态：状态栏透明 + 背景/光晕跟随封面取色
 
         注意：不要用 DayNight / 跟随系统，主题完全由用户在「我的 → 配色」里决定。
     -->
@@ -43,7 +48,7 @@
         <item name="android:windowBackground">?attr/yinSurface</item>
     </style>
 
-    <!-- 1. 暗色 · 暖炭（默认） -->
+    <!-- 1. 黑胶夜听 · 暗（默认） -->
     <style name="Theme.YinJue" parent="Theme.YinJue.Base">
         <item name="yinBg">@color/bg</item>
         <item name="yinSurface">@color/surface</item>
@@ -60,9 +65,12 @@
         <item name="yinTrack">@color/track</item>
         <item name="yinLauncherBg">@color/launcher_bg</item>
         <item name="yinLight">false</item>
+        <item name="yinGlow">@color/glow</item>
+        <item name="yinStyle">vinyl</item>
+        <item name="yinFitsSystem">false</item>
     </style>
 
-    <!-- 2. 明亮 · 暖白（用 Light 基类，保证系统控件与弹窗也是亮色） -->
+    <!-- 2. 清透日间 · 纸白（用 Light 基类，保证系统控件与弹窗也是亮色） -->
     <style name="Theme.YinJue.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">?attr/yinAccent</item>
         <item name="colorPrimaryVariant">?attr/yinAccent</item>
@@ -99,9 +107,36 @@
         <item name="yinTrack">@color/light_track</item>
         <item name="yinLauncherBg">@color/light_launcher_bg</item>
         <item name="yinLight">true</item>
+        <item name="yinGlow">@color/light_glow</item>
+        <item name="yinStyle">paper</item>
+        <item name="yinFitsSystem">false</item>
     </style>
 
-    <!-- 3. 蓝色 · 深海 -->
+    <!-- 3. 沉浸动态 · 封面流色（状态栏透明融入，背景由封面取色驱动） -->
+    <style name="Theme.YinJue.Immersive" parent="Theme.YinJue.Base">
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="yinBg">@color/imm_bg</item>
+        <item name="yinSurface">@color/imm_surface</item>
+        <item name="yinSurface2">@color/imm_surface2</item>
+        <item name="yinLine">@color/imm_line</item>
+        <item name="yinLine2">@color/imm_line2</item>
+        <item name="yinTextPrimary">@color/imm_text_primary</item>
+        <item name="yinTextSecondary">@color/imm_text_secondary</item>
+        <item name="yinTextDim">@color/imm_text_dim</item>
+        <item name="yinAccent">@color/imm_accent</item>
+        <item name="yinOrange">@color/imm_orange</item>
+        <item name="yinGreen">@color/imm_green</item>
+        <item name="yinGold">@color/imm_gold</item>
+        <item name="yinTrack">@color/imm_track</item>
+        <item name="yinLauncherBg">@color/imm_launcher_bg</item>
+        <item name="yinLight">false</item>
+        <item name="yinGlow">@color/imm_glow</item>
+        <item name="yinStyle">immersive</item>
+        <item name="yinFitsSystem">true</item>
+    </style>
+
+    <!-- 4. 蓝色 · 深海 -->
     <style name="Theme.YinJue.Blue" parent="Theme.YinJue.Base">
         <item name="yinBg">@color/blue_bg</item>
         <item name="yinSurface">@color/blue_surface</item>
@@ -118,9 +153,12 @@
         <item name="yinTrack">@color/blue_track</item>
         <item name="yinLauncherBg">@color/blue_launcher_bg</item>
         <item name="yinLight">false</item>
+        <item name="yinGlow">@color/blue_glow</item>
+        <item name="yinStyle">classic</item>
+        <item name="yinFitsSystem">false</item>
     </style>
 
-    <!-- 4. 绿色 · 松林 -->
+    <!-- 5. 绿色 · 松林 -->
     <style name="Theme.YinJue.Green" parent="Theme.YinJue.Base">
         <item name="yinBg">@color/green_bg</item>
         <item name="yinSurface">@color/green_surface</item>
@@ -137,9 +175,12 @@
         <item name="yinTrack">@color/green_track</item>
         <item name="yinLauncherBg">@color/green_launcher_bg</item>
         <item name="yinLight">false</item>
+        <item name="yinGlow">@color/green_glow</item>
+        <item name="yinStyle">classic</item>
+        <item name="yinFitsSystem">false</item>
     </style>
 
-    <!-- 5. 红色 · 绯红 -->
+    <!-- 6. 红色 · 绯红 -->
     <style name="Theme.YinJue.Red" parent="Theme.YinJue.Base">
         <item name="yinBg">@color/crimson_bg</item>
         <item name="yinSurface">@color/crimson_surface</item>
@@ -156,6 +197,9 @@
         <item name="yinTrack">@color/crimson_track</item>
         <item name="yinLauncherBg">@color/crimson_launcher_bg</item>
         <item name="yinLight">false</item>
+        <item name="yinGlow">@color/crimson_glow</item>
+        <item name="yinStyle">classic</item>
+        <item name="yinFitsSystem">false</item>
     </style>
 
     <!--
@@ -167,6 +211,9 @@
         <item name="android:windowBackground">@drawable/bg_launch</item>
     </style>
     <style name="Theme.YinJue.Light.Launch" parent="Theme.YinJue.Light">
+        <item name="android:windowBackground">@drawable/bg_launch</item>
+    </style>
+    <style name="Theme.YinJue.Immersive.Launch" parent="Theme.YinJue.Immersive">
         <item name="android:windowBackground">@drawable/bg_launch</item>
     </style>
     <style name="Theme.YinJue.Blue.Launch" parent="Theme.YinJue.Blue">

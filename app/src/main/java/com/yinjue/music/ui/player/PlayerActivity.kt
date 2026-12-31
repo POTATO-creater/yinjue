@@ -34,6 +34,7 @@ import com.yinjue.music.databinding.ActivityPlayerBinding
 import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.comment.CommentActivity
+import com.yinjue.music.util.ColorArt
 import com.yinjue.music.util.CrashHandler
 import com.yinjue.music.util.Format
 import com.yinjue.music.util.LyricLine
@@ -65,6 +66,12 @@ class PlayerActivity : AppCompatActivity() {
     private var boundSong: Song? = null
     private var suppressSeek = false
     private var isLyricView = false
+
+    /** 风格（v1.0.27）：黑胶夜听 / 清透日间 / 沉浸动态 / 经典 */
+    private var displayStyle = ThemeStore.STYLE_CLASSIC
+    private var ambientBase = 0
+    private var ambientAnim: ValueAnimator? = null
+    private var glowBreath: ValueAnimator? = null
 
     /**
      * 唱片旋转动画。
@@ -142,6 +149,7 @@ class PlayerActivity : AppCompatActivity() {
         safe { setupVinylSize() }
         safe { setupTonearmPivot() }
         safe { setupCircleCover() }
+        safe { setupStyleDecor() }
         safe { setupSeekBar() }
         CrashHandler.markStage("播放页: 观察状态")
         safe { observe() }
@@ -167,10 +175,52 @@ class PlayerActivity : AppCompatActivity() {
                     width = size
                     height = size
                 }
+                binding.vGlow.layoutParams = binding.vGlow.layoutParams.apply {
+                    width = (size * 1.45f).toInt()
+                    height = (size * 1.45f).toInt()
+                }
                 binding.ivCover.layoutParams = binding.ivCover.layoutParams.apply {
                     width = (size * 0.62f).toInt()
                     height = (size * 0.62f).toInt()
                 }
+            }
+        }
+    }
+
+    /**
+     * 按主题风格装饰播放页（v1.0.27）：
+     * - 黑胶夜听：唱片后方暗红呼吸光晕；
+     * - 沉浸动态：唱片后方光晕跟随封面取色，背景渐变更浓；
+     * - 清透日间：不铺光晕、不用浓背景，保持纸白干净；
+     * - 经典配色：不铺光晕，保留原有封面渐变。
+     */
+    private fun setupStyleDecor() {
+        displayStyle = ThemeStore.styleOf(this)
+        when (displayStyle) {
+            ThemeStore.STYLE_VINYL, ThemeStore.STYLE_IMMERSIVE -> {
+                binding.vGlow.visibility = View.VISIBLE
+                setGlowColor(ThemeColors.resolve(this, R.attr.yinGlow))
+            }
+            else -> {
+                binding.vGlow.visibility = View.GONE
+                glowBreath?.cancel()
+            }
+        }
+    }
+
+    private fun setGlowColor(color: Int) {
+        val radius = resources.displayMetrics.density * 150f
+        ColorArt.applyRadialGlow(binding.vGlow, color, radius)
+    }
+
+    private fun startGlowBreath() {
+        if (binding.vGlow.visibility != View.VISIBLE) return
+        runCatching {
+            glowBreath?.cancel()
+            glowBreath = ValueAnimator.ofFloat(0.55f, 1f, 0.55f).apply {
+                duration = 3400L
+                repeatCount = ValueAnimator.INFINITE
+                start()
             }
         }
     }
@@ -301,10 +351,15 @@ class PlayerActivity : AppCompatActivity() {
         runCatching {
             if (!anim.isStarted) anim.start() else anim.resume()
         }
+        startGlowBreath()
     }
 
     private fun pauseSpin() {
         runCatching { spinAnimator?.pause() }
+        runCatching {
+            glowBreath?.cancel()
+            if (binding.vGlow.visibility == View.VISIBLE) binding.vGlow.alpha = 0.8f
+        }
     }
 
     // ---------------- 唱片 / 歌词切换 ----------------
@@ -360,6 +415,11 @@ class PlayerActivity : AppCompatActivity() {
         binding.ivCover.imageTintList = ThemeColors.stateList(this, R.attr.yinTextDim)
         binding.ivCover.setImageResource(R.drawable.ic_music)
         binding.vAmbient.background = null
+        ambientBase = 0
+        ambientAnim?.cancel()
+        if (displayStyle == ThemeStore.STYLE_VINYL || displayStyle == ThemeStore.STYLE_IMMERSIVE) {
+            setGlowColor(ThemeColors.resolve(this, R.attr.yinGlow))
+        }
     }
 
     /** 封面加载：显式清除 tint，并从图片取主色做背景渐变 */
@@ -398,41 +458,48 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     /**
-     * 从封面采样偏饱和的像素求平均色，再和主题底色混合成柔和渐变。
-     * 这样背景有封面的氛围，又不会盖过白色/深色文字；主题切换时兜底色也跟着换。
+     * 从封面采样偏饱和的像素求平均色，再按当前风格混成背景渐变/光晕（v1.0.27）：
+     * - 黑胶夜听：背景渐变压暗，唱片背后固定暗红光晕；
+     * - 清透日间：不铺渐变，保持纸白底；
+     * - 沉浸动态：背景渐变更浓并平滑过渡，光晕跟随封面取色；
+     * - 经典配色：与旧版一致的柔和渐变。
      */
     private fun applyAmbient(bitmap: Bitmap) {
         safe {
-            val small = runCatching {
-                Bitmap.createScaledBitmap(bitmap, 16, 16, true)
-            }.getOrNull() ?: return
-            var r = 0
-            var g = 0
-            var b = 0
-            var count = 0
-            for (y in 0 until small.height) {
-                for (x in 0 until small.width) {
-                    val c = small.getPixel(x, y)
-                    val rr = Color.red(c)
-                    val gg = Color.green(c)
-                    val bb = Color.blue(c)
-                    if (maxOf(rr, gg, bb) - minOf(rr, gg, bb) > 18 && maxOf(rr, gg, bb) > 40) {
-                        r += rr
-                        g += gg
-                        b += bb
-                        count++
-                    }
+            val base = ColorArt.averageColor(bitmap) ?: ThemeColors.accent(this)
+            when (displayStyle) {
+                ThemeStore.STYLE_PAPER -> binding.vAmbient.background = null
+                ThemeStore.STYLE_IMMERSIVE -> {
+                    setGlowColor(base)
+                    animateAmbient(base, 0.40f, 0.86f)
                 }
+                ThemeStore.STYLE_VINYL -> {
+                    setGlowColor(ThemeColors.resolve(this, R.attr.yinGlow))
+                    animateAmbient(base, 0.66f, 0.92f)
+                }
+                else -> binding.vAmbient.background =
+                    ColorArt.ambient(base, ThemeColors.bg(this), 0.62f, 0.90f)
             }
-            val base = if (count > 0) Color.rgb(r / count, g / count, b / count) else ThemeColors.accent(this)
-            val bg = ThemeColors.bg(this)
-            binding.vAmbient.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(
-                    ColorUtils.blendARGB(base, bg, 0.62f),
-                    ColorUtils.blendARGB(base, bg, 0.90f)
-                )
-            )
+        }
+    }
+
+    /** 背景渐变从上一首的主色平滑过渡到当前封面的主色 */
+    private fun animateAmbient(target: Int, topMix: Float, bottomMix: Float) {
+        val bg = ThemeColors.bg(this)
+        val from = if (ambientBase == 0) target else ambientBase
+        ambientAnim?.cancel()
+        if (from == target) {
+            ambientBase = target
+            binding.vAmbient.background = ColorArt.ambient(target, bg, topMix, bottomMix)
+            return
+        }
+        ambientAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 620L
+            addUpdateListener { anim ->
+                ambientBase = ColorArt.blend(from, target, anim.animatedValue as Float)
+                binding.vAmbient.background = ColorArt.ambient(ambientBase, bg, topMix, bottomMix)
+            }
+            start()
         }
     }
 
@@ -537,6 +604,8 @@ class PlayerActivity : AppCompatActivity() {
     override fun onDestroy() {
         pauseSpin()
         runCatching { spinAnimator?.cancel() }
+        runCatching { ambientAnim?.cancel() }
+        runCatching { glowBreath?.cancel() }
         super.onDestroy()
     }
 }

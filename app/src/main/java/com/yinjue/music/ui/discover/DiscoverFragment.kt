@@ -35,6 +35,7 @@ import com.yinjue.music.ui.search.SearchUiState
 import com.yinjue.music.ui.search.SearchViewModel
 import com.yinjue.music.ui.search.SongAdapter
 import com.yinjue.music.util.SearchHistoryStore
+import com.yinjue.music.util.StyleKit
 import com.yinjue.music.util.ThemeColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -74,6 +75,7 @@ class DiscoverFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        StyleKit.applyHero(binding.tvTitle)
 
         adapter = SongAdapter(
             onPlay = { song -> playSong(song) },

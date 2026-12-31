@@ -29,6 +29,7 @@ import com.yinjue.music.ui.auth.LoginEntryDialog
 import com.yinjue.music.ui.ncm.OnlineHubActivity
 import com.yinjue.music.ui.playlist.PlaylistActivity
 import com.yinjue.music.ui.playlist.PlaylistPicker
+import com.yinjue.music.ui.theme.ThemeChooserDialog
 import com.yinjue.music.update.ApkInstaller
 import com.yinjue.music.update.UpdateManager
 import com.yinjue.music.update.UpdateRoute
@@ -37,6 +38,7 @@ import com.yinjue.music.util.ApiSourceStore
 import com.yinjue.music.util.AudioQualityStore
 import com.yinjue.music.util.AuthCookieStore
 import com.yinjue.music.util.Format
+import com.yinjue.music.util.StyleKit
 import com.yinjue.music.util.ThemeColors
 import com.yinjue.music.util.ThemeStore
 import kotlinx.coroutines.launch
@@ -92,6 +94,7 @@ class MineFragment : Fragment() {
         binding.rowSource.setOnClickListener { editSource() }
 
         binding.tvThemeSub.text = ThemeStore.labelOf(requireContext())
+        StyleKit.applyHero(binding.tvTitle)
         refreshAccount()
         refreshQuality()
         refreshDataSource()
@@ -429,22 +432,10 @@ class MineFragment : Fragment() {
     /** 选配色后 recreate：所有 Activity 都会走 attachBaseContext → onCreate 应用新主题 */
     private fun chooseTheme() {
         val ctx = context ?: return
-        val options = ThemeStore.options
-        val checked = options.indexOfFirst { it.id == ThemeStore.current(ctx) }.coerceAtLeast(0)
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle(R.string.mine_theme_dialog_title)
-            .setSingleChoiceItems(
-                options.map { it.label }.toTypedArray(),
-                checked
-            ) { dialog, which ->
-                val option = options[which]
-                ThemeStore.set(ctx, option.id)
-                dialog.dismiss()
-                Toast.makeText(ctx, R.string.mine_theme_saved, Toast.LENGTH_SHORT).show()
-                activity?.recreate()
-            }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
+        ThemeChooserDialog.show(ctx) {
+            Toast.makeText(ctx, R.string.mine_theme_saved, Toast.LENGTH_SHORT).show()
+            activity?.recreate()
+        }
     }
 
     /** 数据源单选：主源 nxvav（默认）/ 备用源自建 API；附带修改备用源地址入口 */

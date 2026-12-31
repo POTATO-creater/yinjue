@@ -25,6 +25,7 @@ import com.yinjue.music.download.DownloadEngine
 import com.yinjue.music.player.PlayerHolder
 import com.yinjue.music.ui.player.PlayerActivity
 import com.yinjue.music.ui.search.SongAdapter
+import com.yinjue.music.util.StyleKit
 import kotlinx.coroutines.launch
 
 /**
@@ -55,6 +56,7 @@ class PodcastFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        StyleKit.applyHero(binding.tvTitle)
 
         categoryAdapter = CategoryAdapter { viewModel.openCategory(it) }
         radioAdapter = RadioAdapter { viewModel.openRadio(it) }

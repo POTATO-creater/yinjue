@@ -63,7 +63,7 @@
     <!-- 我的 -->
     <string name="mine_title">我的</string>
     <string name="mine_theme_title">配色</string>
-    <string name="mine_theme_dark">暗色 · 暖炭</string>
+    <string name="mine_theme_dark">黑胶夜听 · 暗</string>
     <string name="mine_theme_dialog_title">选择配色</string>
     <string name="mine_theme_saved">已切换配色</string>
     <string name="mine_source_title">数据源</string>
