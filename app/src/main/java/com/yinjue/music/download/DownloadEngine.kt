@@ -5,6 +5,7 @@ import com.yinjue.music.data.local.FileStore
 import com.yinjue.music.data.model.DownloadState
 import com.yinjue.music.data.model.DownloadTask
 import com.yinjue.music.data.model.Song
+import com.yinjue.music.data.remote.CrossSourceResolver
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.util.FileName
 import kotlinx.coroutines.CoroutineScope
@@ -231,9 +232,13 @@ object DownloadEngine {
      * 下载音频，支持断点续传。
      * @return true 成功；false 失败或被暂停
      */
-    private fun downloadAudio(task: DownloadTask): Boolean {
+    private suspend fun downloadAudio(task: DownloadTask): Boolean {
         val song = task.song
-        val url = MusicRepository.playUrl(song)
+        var url = MusicRepository.playUrl(song)
+        if (url.isBlank() && song.server != "local") {
+            // 主源/备用源拿不到链接时，走跨平台换源解析
+            url = runCatching { CrossSourceResolver.resolve(ctx, song) }.getOrNull().orEmpty()
+        }
         if (url.isBlank()) return false
 
         val part = partFileOf(task)

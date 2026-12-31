@@ -6,11 +6,13 @@ import android.net.Uri
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.yinjue.music.data.local.SongStore
 import com.yinjue.music.data.model.Song
+import com.yinjue.music.data.remote.CrossSourceResolver
 import com.yinjue.music.data.remote.NcmExtraApi
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.util.ApiSourceStore
@@ -47,6 +49,10 @@ object PlayerHolder {
     /** 听歌打卡：每首歌在备用源+登录态下只上报一次，避免重复刷记录 */
     private var scrobbleKey: String = ""
     private var scrobbleJob: Job? = null
+
+    /** 换源播放：同一首歌只自动换一次，换完的链接直接记进缓存 */
+    private var lastFallbackKey: String = ""
+    private var fallbackJob: Job? = null
 
     private val _queue = MutableStateFlow<List<Song>>(emptyList())
     val queue: StateFlow<List<Song>> = _queue
@@ -104,6 +110,11 @@ object PlayerHolder {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     _duration.value = (controller?.duration ?: 0L).coerceAtLeast(0L)
                 }
+
+                // 播放失败（链接失效 / 502 / 空地址）时，自动去别的平台找同一首歌
+                override fun onPlayerError(error: PlaybackException) {
+                    tryFallback()
+                }
             })
             syncCurrent()
             // 连上之后补播之前点的歌
@@ -128,6 +139,7 @@ object PlayerHolder {
         }
 
         _queue.value = songs
+        lastFallbackKey = ""
         val items = songs.map { song -> song.toMediaItem() }
         val index = startIndex.coerceIn(0, items.lastIndex)
 
@@ -178,19 +190,50 @@ object PlayerHolder {
     // ---------------- 内部 ----------------
 
     private fun Song.toMediaItem(): MediaItem {
+        // 之前换源成功过的歌，直接用缓存里的直链，不用再等失败一次
+        val uri = CrossSourceResolver.cached(this)?.takeIf { server != "local" }
+            ?: MusicRepository.playUrl(this)
+        return buildMediaItem(this, uri)
+    }
+
+    private fun buildMediaItem(song: Song, uri: String): MediaItem {
         val metadata = MediaMetadata.Builder()
-            .setTitle(displayTitle)
-            .setArtist(displayAuthor)
+            .setTitle(song.displayTitle)
+            .setArtist(song.displayAuthor)
             .apply {
-                if (pic.isNotBlank()) setArtworkUri(Uri.parse(pic))
+                if (song.pic.isNotBlank()) setArtworkUri(Uri.parse(song.pic))
             }
             .build()
 
         return MediaItem.Builder()
-            .setUri(MusicRepository.playUrl(this))
-            .setMediaId(key)
+            .setUri(uri)
+            .setMediaId(song.key)
             .setMediaMetadata(metadata)
             .build()
+    }
+
+    /**
+     * 播放出错时的兜底：换源解析并原地替换当前媒体项后重播。
+     * 每首歌只尝试一次（[lastFallbackKey]），避免死循环。
+     */
+    private fun tryFallback() {
+        val ctx = appContext ?: return
+        val c = controller ?: return
+        val song = _current.value ?: return
+        if (song.server == "local") return
+        if (song.key == lastFallbackKey) return
+        lastFallbackKey = song.key
+        fallbackJob?.cancel()
+        fallbackJob = scope.launch {
+            val url = CrossSourceResolver.resolve(ctx, song) ?: return@launch
+            if (_current.value?.key != song.key) return@launch
+            val ctrl = controller ?: return@launch
+            val idx = ctrl.currentMediaItemIndex
+            if (idx < 0) return@launch
+            ctrl.replaceMediaItem(idx, buildMediaItem(song, url))
+            ctrl.prepare()
+            ctrl.play()
+        }
     }
 
     private fun syncCurrent() {
