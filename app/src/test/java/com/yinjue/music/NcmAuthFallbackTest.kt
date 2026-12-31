@@ -39,6 +39,19 @@ class NcmAuthFallbackTest {
     }
 
     @Test
+    fun serverErrorIsPassedThrough() {
+        assertEquals(
+            "验证码错误（错误码 503）",
+            NcmPhoneAuthApi.errorText("""{"msg":"验证码错误","code":503,"message":"验证码错误"}""", "登录失败，检查验证码")
+        )
+        assertEquals(
+            "手机号码不符合规范（错误码 400）",
+            NcmPhoneAuthApi.errorText("""{"code":400,"message":"手机号码不符合规范"}""", "发送失败")
+        )
+        assertEquals("服务器暂时不可用，请稍后重试", NcmPhoneAuthApi.errorText(null, "登录失败，检查验证码"))
+    }
+
+    @Test
     fun emptyInputRejectedBeforeNetwork() = runBlocking {
         val ctx = RuntimeEnvironment.getApplication()
         assertTrue(NcmPhoneAuthApi.sendCaptcha(ctx, "  ").isFailure)

@@ -50,12 +50,18 @@ object NcmClient {
     suspend fun get(context: Context, path: String, params: Map<String, String?> = emptyMap()): String? =
         withContext(Dispatchers.IO) { getText(url(context, path, params), withCookie = true) }
 
-    /** 发 GET（不自动附加 cookie），用于登录前的二维码接口 */
-    suspend fun getAnonymous(context: Context, path: String, params: Map<String, String?> = emptyMap()): String? =
-        withContext(Dispatchers.IO) { getText(url(context, path, params), withCookie = false) }
+    /** 发 GET（不自动附加 cookie），用于登录前的二维码接口；attempts 可针对易 502 的接口加大重试 */
+    suspend fun getAnonymous(
+        context: Context,
+        path: String,
+        params: Map<String, String?> = emptyMap(),
+        attempts: Int = 2
+    ): String? = withContext(Dispatchers.IO) {
+        getText(url(context, path, params), withCookie = false, attempts = attempts)
+    }
 
-    fun getText(url: String, withCookie: Boolean = true, cookie: String = ""): String? {
-        repeat(2) { attempt ->
+    fun getText(url: String, withCookie: Boolean = true, cookie: String = "", attempts: Int = 2): String? {
+        repeat(attempts.coerceAtLeast(1)) { attempt ->
             try {
                 val b = Request.Builder().url(url)
                     .header("User-Agent", "YinJue/1.0 (Android)")
@@ -65,9 +71,9 @@ object NcmClient {
                     if (resp.isSuccessful) return resp.body?.string()
                 }
             } catch (e: Exception) {
-                // 网络异常同样重试一次
+                // 网络异常同样重试
             }
-            if (attempt == 0) Thread.sleep(200)
+            if (attempt < attempts - 1) Thread.sleep(400)
         }
         return null
     }

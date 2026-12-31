@@ -19,16 +19,29 @@ import kotlinx.coroutines.withContext
 object NcmPhoneAuthApi {
 
     private fun codeOf(json: String?): Long = obj(json ?: "")?.num("code", -1) ?: -1
-    private fun messageOf(json: String?): String = obj(json ?: "")?.str("message").orEmpty()
+    private fun messageOf(json: String?): String {
+        val o = obj(json ?: "") ?: return ""
+        return o.str("message").ifBlank { o.str("msg") }
+    }
+
+    /** 把服务端错误体转成明确提示；body 为空说明遇到网关 502 / 网络异常 */
+    fun errorText(body: String?, fallback: String): String {
+        if (body == null) return "服务器暂时不可用，请稍后重试"
+        val code = codeOf(body)
+        val msg = messageOf(body).ifBlank { fallback }
+        return if (code >= 0) "$msg（错误码 $code）" else msg
+    }
 
     /** 发送短信验证码；不做本地格式校验，失败时原样返回服务端提示 */
     suspend fun sendCaptcha(context: Context, phone: String): Result<Unit> {
         val normalized = normalizePhone(phone)
         if (normalized.isEmpty()) return Result.failure(IllegalArgumentException("请输入手机号"))
-        val body = NcmClient.getAnonymous(context, "/captcha/sent", mapOf("phone" to normalized))
+        val body = NcmClient.getAnonymous(
+            context, "/captcha/sent", mapOf("phone" to normalized), attempts = 3
+        )
         val code = codeOf(body)
         return if (code == 200L) Result.success(Unit)
-        else Result.failure(IllegalStateException(messageOf(body).ifBlank { "发送失败，稍后再试" }))
+        else Result.failure(IllegalStateException(errorText(body, "发送失败，稍后再试")))
     }
 
     /** 手机号 + 验证码登录；成功返回服务端下发的 Cookie */
@@ -39,14 +52,21 @@ object NcmPhoneAuthApi {
         val body = NcmClient.getAnonymous(
             context,
             "/login/cellphone",
-            mapOf("phone" to normalized, "captcha" to captcha, "countrycode" to "86")
+            mapOf(
+                "phone" to normalized,
+                "captcha" to captcha,
+                "countrycode" to "86",
+                "crypto" to "weapi"
+            ),
+            attempts = 4
         )
-        val o = obj(body ?: "")
-        val cookie = o?.str("cookie").orEmpty()
+        val cookie = obj(body ?: "")?.str("cookie").orEmpty()
         return if (codeOf(body) == 200L && cookie.contains("MUSIC_U=")) {
             Result.success(cookie)
         } else {
-            Result.failure(IllegalStateException(messageOf(body).ifBlank { "登录失败，检查验证码" }))
+            val msg = if (codeOf(body) == 200L) "服务端未返回登录态，请重试"
+            else errorText(body, "登录失败，检查验证码")
+            Result.failure(IllegalStateException(msg))
         }
     }
 
