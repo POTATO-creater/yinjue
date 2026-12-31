@@ -1,9 +1,9 @@
 {
-  "versionCode": 26,
-  "versionName": "1.0.25",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.25/yinjue-1.0.25.apk",
-  "size": 3956835,
-  "changelog": "- fix: v1.0.25 去掉手机号本地校验，重排验证码表单并加字段标签\n- docs: 补全 v1.0.24 交付记录",
+  "versionCode": 27,
+  "versionName": "1.0.26",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.26/yinjue-1.0.26.apk",
+  "size": 3957335,
+  "changelog": "- fix: v1.0.26 登录接口加重试并透传服务端错误，修复偶发 502 误报验证码错误\n- docs: 补全 v1.0.25 交付记录",
   "force": false,
   "minVersionCode": 0
 }
