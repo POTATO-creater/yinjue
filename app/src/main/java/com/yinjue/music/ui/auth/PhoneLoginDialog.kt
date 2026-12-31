@@ -23,7 +23,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** 手机号 + 短信验证码登录，扫码被网易云 App 风控拦截时的兜底方式 */
+/**
+ * 手机号 + 短信验证码登录，扫码被网易云 App 风控拦截时的兜底方式。
+ *
+ * 表单带明确字段标签，「获取验证码」紧跟手机号一行，避免把号码填进验证码框；
+ * 不做本地格式校验，只判空，服务端提示原样展示。
+ */
 object PhoneLoginDialog {
 
     fun show(
@@ -34,25 +39,32 @@ object PhoneLoginDialog {
         val density = context.resources.displayMetrics.density
         val pad = (20 * density).toInt()
         val gap = (10 * density).toInt()
+        val small = (5 * density).toInt()
+
+        fun label(text: String): TextView = TextView(context).apply {
+            this.text = text
+            textSize = 12.5f
+            setTextColor(ThemeColors.textSecondary(context))
+        }
 
         fun input(hint: String, phone: Boolean = false): EditText = EditText(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             this.hint = hint
-            textSize = 14f
+            textSize = 15f
             inputType = if (phone) InputType.TYPE_CLASS_PHONE else InputType.TYPE_CLASS_NUMBER
             setTextColor(ThemeColors.textPrimary(context))
-            setHintTextColor(ThemeColors.textDim(context))
+            setHintTextColor(ThemeColors.textSecondary(context))
             background = GradientDrawable().apply {
                 setColor(ThemeColors.surface2(context))
-                setStroke((1 * density).toInt(), ThemeColors.line(context))
+                setStroke((2 * density).toInt(), ThemeColors.line(context))
                 cornerRadius = 8 * density
             }
-            setPadding((12 * density).toInt(), (10 * density).toInt(), (12 * density).toInt(), (10 * density).toInt())
+            setPadding((12 * density).toInt(), (11 * density).toInt(), (12 * density).toInt(), (11 * density).toInt())
             importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
         }
 
-        val etPhone = input(context.getString(R.string.auth_phone_hint), phone = true)
-        val etCaptcha = input(context.getString(R.string.auth_captcha_hint))
+        val etPhone = input(context.getString(R.string.auth_phone_placeholder), phone = true)
+        val etCaptcha = input(context.getString(R.string.auth_captcha_placeholder))
         val btnSend = Button(context).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -63,10 +75,10 @@ object PhoneLoginDialog {
             minHeight = 0
             setPadding((10 * density).toInt(), (8 * density).toInt(), (10 * density).toInt(), (8 * density).toInt())
         }
-        val captchaRow = LinearLayout(context).apply {
+        val phoneRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(etCaptcha)
+            addView(etPhone)
             addView(btnSend)
         }
         val tvStatus = TextView(context).apply {
@@ -78,19 +90,18 @@ object PhoneLoginDialog {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, gap, pad, pad / 2)
-            addView(etPhone)
-            addView(captchaRow, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = gap })
+            addView(label(context.getString(R.string.auth_phone_hint)))
+            addView(phoneRow, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = small })
+            addView(label(context.getString(R.string.auth_captcha_hint)), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = gap })
+            addView(etCaptcha, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = small })
             addView(tvStatus)
         }
 
-        /** 清洗输入并回填，让用户看到实际提交的号码；格式不对时给出具体原因 */
+        /** 只做归一化与判空，不拦截格式；服务端错误原样展示 */
         fun readPhone(): String? {
-            val raw = etPhone.text.toString()
-            val phone = NcmPhoneAuthApi.normalizePhone(raw)
-            if (phone != raw) etPhone.setText(phone)
-            val error = NcmPhoneAuthApi.phoneError(phone)
-            if (error != null) {
-                tvStatus.text = error
+            val phone = NcmPhoneAuthApi.normalizePhone(etPhone.text.toString())
+            if (phone.isEmpty()) {
+                tvStatus.text = context.getString(R.string.auth_phone_invalid)
                 return null
             }
             return phone
@@ -136,7 +147,7 @@ object PhoneLoginDialog {
                 .setOnClickListener {
                     val phone = readPhone() ?: return@setOnClickListener
                     val captcha = etCaptcha.text.toString().trim()
-                    if (captcha.length < 4) {
+                    if (captcha.isEmpty()) {
                         tvStatus.text = context.getString(R.string.auth_captcha_invalid)
                         return@setOnClickListener
                     }
@@ -170,7 +181,7 @@ object PhoneLoginDialog {
         }
         dialog.show()
         dialog.window?.setLayout(
-            (context.resources.displayMetrics.widthPixels * 0.88).toInt(),
+            (context.resources.displayMetrics.widthPixels * 0.90).toInt(),
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
     }

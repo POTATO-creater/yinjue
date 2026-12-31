@@ -30,35 +30,20 @@ class NcmAuthFallbackTest {
     }
 
     @Test
-    fun phoneValidation() {
-        assertTrue(NcmPhoneAuthApi.isPhoneValid("13800138000"))
-        assertFalse(NcmPhoneAuthApi.isPhoneValid("12800138000"))
-        assertFalse(NcmPhoneAuthApi.isPhoneValid("1380013800"))
-        assertFalse(NcmPhoneAuthApi.isPhoneValid("138001380000"))
-        assertFalse(NcmPhoneAuthApi.isPhoneValid("1380013800a"))
-    }
-
-    @Test
-    fun phoneNormalizationAndSpecificErrors() {
+    fun phoneNormalizationOnlyCleansInput() {
         assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("+86 138 0013 8000"))
         assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("8613800138000"))
         assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("138-0013-8000"))
         assertEquals("13800138000", NcmPhoneAuthApi.normalizePhone("１３８００１３８０００"))
-        assertTrue(NcmPhoneAuthApi.isPhoneValid("+86 138 0013 8000"))
-        assertEquals(null, NcmPhoneAuthApi.phoneError("8613800138000"))
-        assertEquals(null, NcmPhoneAuthApi.phoneError("13800138000"))
-        assertTrue(NcmPhoneAuthApi.phoneError("1380013800")!!.contains("11 位"))
-        assertTrue(NcmPhoneAuthApi.phoneError("12800138000")!!.contains("第 2 位"))
-        assertTrue(NcmPhoneAuthApi.phoneError("23800138000")!!.contains("以 1 开头"))
-        assertTrue(NcmPhoneAuthApi.phoneError("  ")!!.contains("请输入手机号"))
+        assertEquals("", NcmPhoneAuthApi.normalizePhone("  "))
     }
 
     @Test
-    fun invalidInputRejectedBeforeNetwork() = runBlocking {
+    fun emptyInputRejectedBeforeNetwork() = runBlocking {
         val ctx = RuntimeEnvironment.getApplication()
-        assertTrue(NcmPhoneAuthApi.sendCaptcha(ctx, "12345").isFailure)
-        assertTrue(NcmPhoneAuthApi.loginByCaptcha(ctx, "12345", "123456").isFailure)
-        assertTrue(NcmPhoneAuthApi.loginByCaptcha(ctx, "13800138000", "12").isFailure)
+        assertTrue(NcmPhoneAuthApi.sendCaptcha(ctx, "  ").isFailure)
+        assertTrue(NcmPhoneAuthApi.loginByCaptcha(ctx, "", "123456").isFailure)
+        assertTrue(NcmPhoneAuthApi.loginByCaptcha(ctx, "13800138000", "  ").isFailure)
         assertEquals(null, NcmPhoneAuthApi.verifyCookie(ctx, "   "))
     }
 

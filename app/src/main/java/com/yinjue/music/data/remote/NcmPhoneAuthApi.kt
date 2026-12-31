@@ -21,23 +21,21 @@ object NcmPhoneAuthApi {
     private fun codeOf(json: String?): Long = obj(json ?: "")?.num("code", -1) ?: -1
     private fun messageOf(json: String?): String = obj(json ?: "")?.str("message").orEmpty()
 
-    /** 发送短信验证码；失败时返回服务端提示 */
+    /** 发送短信验证码；不做本地格式校验，失败时原样返回服务端提示 */
     suspend fun sendCaptcha(context: Context, phone: String): Result<Unit> {
         val normalized = normalizePhone(phone)
-        val error = phoneError(normalized)
-        if (error != null) return Result.failure(IllegalArgumentException(error))
+        if (normalized.isEmpty()) return Result.failure(IllegalArgumentException("请输入手机号"))
         val body = NcmClient.getAnonymous(context, "/captcha/sent", mapOf("phone" to normalized))
         val code = codeOf(body)
         return if (code == 200L) Result.success(Unit)
         else Result.failure(IllegalStateException(messageOf(body).ifBlank { "发送失败，稍后再试" }))
     }
 
-    /** 手机号 + 验证码登录，成功返回服务端下发的 Cookie */
+    /** 手机号 + 验证码登录；成功返回服务端下发的 Cookie */
     suspend fun loginByCaptcha(context: Context, phone: String, captcha: String): Result<String> {
         val normalized = normalizePhone(phone)
-        val error = phoneError(normalized)
-        if (error != null) return Result.failure(IllegalArgumentException(error))
-        if (captcha.length < 4) return Result.failure(IllegalArgumentException("请输入验证码"))
+        if (normalized.isEmpty()) return Result.failure(IllegalArgumentException("请输入手机号"))
+        if (captcha.isBlank()) return Result.failure(IllegalArgumentException("请输入验证码"))
         val body = NcmClient.getAnonymous(
             context,
             "/login/cellphone",
@@ -85,7 +83,7 @@ object NcmPhoneAuthApi {
 
     /**
      * 归一化手机号：全角数字转半角，去掉空格、横杠、括号与 +86 / 86 区号。
-     * 网易云短信接口只接受 11 位大陆号码，区号由 ctcode / countrycode 单独传。
+     * 只整理输入，不判断位数或号段；格式是否正确交给服务端提示。
      */
     fun normalizePhone(raw: String): String {
         val half = raw.map { c -> if (c in '０'..'９') (c - '０' + '0'.code).toChar() else c }.joinToString("")
@@ -94,18 +92,4 @@ object NcmPhoneAuthApi {
         else if (s.startsWith("86")) s = s.removePrefix("86")
         return s.filter { it.isDigit() }
     }
-
-    /** 返回具体的不合规原因；null 表示格式合法 */
-    fun phoneError(raw: String): String? {
-        val cleaned = normalizePhone(raw)
-        return when {
-            cleaned.isEmpty() -> "请输入手机号"
-            cleaned.length != 11 -> "手机号应为 11 位，当前识别到 ${cleaned.length} 位（已自动去掉空格和 86 区号）"
-            cleaned[0] != '1' -> "大陆手机号应以 1 开头，请核对号码"
-            cleaned[1] !in '3'..'9' -> "手机号第 2 位应为 3~9，请核对号码"
-            else -> null
-        }
-    }
-
-    fun isPhoneValid(phone: String): Boolean = phoneError(phone) == null
 }
