@@ -8,6 +8,7 @@ import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.CrossSourceResolver
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.util.FileName
+import com.yinjue.music.util.TagWriter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -212,6 +213,9 @@ object DownloadEngine {
         val audioFile = finalAudioFile(task)
         val lrcFile = finalLrcFile(task)
 
+        // 3. 把标题/歌手/歌词/封面写进 mp3 标签（失败不影响下载结果）
+        if (!paused.contains(key)) runCatching { embedTags(task, audioFile, lrcFile) }
+
         FileStore.putIndex(task.song)
 
         update(key) {
@@ -327,6 +331,40 @@ object DownloadEngine {
             true
         } catch (e: Exception) {
             false
+        }
+    }
+
+    /** 给 mp3 写 ID3 标签：封面按单曲 pic 现下（限 4MB），歌词读刚下载的 lrc */
+    private fun embedTags(task: DownloadTask, audio: File?, lrc: File?) {
+        if (audio == null || !audio.name.endsWith(".mp3", ignoreCase = true)) return
+        val song = task.song
+        val lyric = if (lrc != null && lrc.exists()) runCatching { lrc.readText() }.getOrNull() else null
+        val cover = if (song.pic.isNotBlank()) runCatching { fetchCover(song.pic) }.getOrNull() else null
+        if (lyric.isNullOrBlank() && cover == null) return
+        TagWriter.writeMp3(
+            audio,
+            TagWriter.Meta(
+                title = song.displayTitle,
+                artist = song.displayAuthor,
+                lyric = lyric,
+                cover = cover?.first,
+                coverMime = cover?.second ?: "image/jpeg"
+            )
+        )
+    }
+
+    /** 下载封面图，返回（字节, MIME）；超过 4MB 或不是图片则放弃 */
+    private fun fetchCover(url: String): Pair<ByteArray, String>? {
+        val req = Request.Builder().url(url).header("User-Agent", UA).build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val body = resp.body ?: return null
+            val mime = (body.contentType()?.toString() ?: "image/jpeg").substringBefore(';')
+            if (!mime.startsWith("image/")) return null
+            if (body.contentLength() > 4L * 1024 * 1024) return null
+            val bytes = body.bytes()
+            if (bytes.isEmpty() || bytes.size > 4 * 1024 * 1024) return null
+            return bytes to mime
         }
     }
 

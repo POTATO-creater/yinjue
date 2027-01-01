@@ -11,8 +11,8 @@ android {
         applicationId = "com.yinjue.music"
         minSdk = 27            // Android 8.1
         targetSdk = 34
-        versionCode = 29
-        versionName = "1.0.28"
+        versionCode = 30
+        versionName = "1.0.29"
 
         // 应用内更新：清单地址从 gradle.properties 的 updateManifestUrl 读，
         // 没配就是空串（功能会提示「未配置」，不影响任何别的功能）。
