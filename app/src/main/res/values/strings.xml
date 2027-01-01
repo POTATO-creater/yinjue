@@ -278,6 +278,12 @@
     <string name="quality_title">播放音质</string>
     <string name="quality_tip">仅备用源生效，会员音质需登录</string>
     <string name="quality_saved">已切换音质，下次搜索/播放生效</string>
+    <string name="resolve_title">换源解析</string>
+    <string name="resolve_tip">主源失败时自动到酷我 / 咪咕找同款</string>
+    <string name="resolve_on">已开启</string>
+    <string name="resolve_off">已关闭</string>
+    <string name="resolve_toast_on">已开启换源解析</string>
+    <string name="resolve_toast_off">已关闭换源解析：播放失败不再自动换源</string>
 
     <!-- 通用内容浏览与评论 -->
     <string name="ncm_empty">这里暂时没有内容</string>

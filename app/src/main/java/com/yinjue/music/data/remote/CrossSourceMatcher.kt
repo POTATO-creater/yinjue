@@ -11,24 +11,34 @@ package com.yinjue.music.data.remote
 object CrossSourceMatcher {
 
     fun pickBest(hits: List<KuwoApi.Hit>, title: String, artist: String): KuwoApi.Hit? {
+        val idx = bestIndex(hits.map { it.name to it.artist }, title, artist)
+        return hits.getOrNull(idx)
+    }
+
+    fun pickBestMigu(hits: List<MiguApi.Hit>, title: String, artist: String): MiguApi.Hit? {
+        val idx = bestIndex(hits.map { it.name to it.artist }, title, artist)
+        return hits.getOrNull(idx)
+    }
+
+    /** 候选统一打分，返回最合适的那条下标；没有合格返回 -1 */
+    private fun bestIndex(cands: List<Pair<String, String>>, title: String, artist: String): Int {
         val nt = normalize(title)
         val na = normalize(artist)
-        if (nt.isEmpty()) return null
-        var best: KuwoApi.Hit? = null
+        if (nt.isEmpty()) return -1
+        var bestIdx = -1
         var bestScore = 0.0
-        for (h in hits) {
-            val titleScore = similarity(nt, normalize(h.name))
-            if (titleScore < 0.5) continue
-            val artistScore = artistScore(na, normalize(h.artist))
-            var score = titleScore * 0.75 + artistScore * 0.25
+        cands.forEachIndexed { i, (name, art) ->
+            val titleScore = similarity(nt, normalize(name))
+            if (titleScore < 0.5) return@forEachIndexed
+            var score = titleScore * 0.75 + artistScore(na, normalize(art)) * 0.25
             // 歌名原文完全一致的优先（「晴天 (Live)」归一化后也会变「晴天」，需要靠这点区分）
-            if (h.name.trim() == title.trim()) score += 0.05
+            if (name.trim() == title.trim()) score += 0.05
             if (score > bestScore) {
                 bestScore = score
-                best = h
+                bestIdx = i
             }
         }
-        return if (bestScore >= 0.6) best else null
+        return if (bestScore >= 0.6) bestIdx else -1
     }
 
     /** 归一化：小写、去掉括号里的内容（伴奏/Remix 等标注）、只保留中英文与数字 */

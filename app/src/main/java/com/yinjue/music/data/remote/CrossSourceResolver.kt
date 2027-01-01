@@ -3,6 +3,7 @@ package com.yinjue.music.data.remote
 import android.content.Context
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.util.AudioQualityStore
+import com.yinjue.music.util.ResolvePrefs
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -41,19 +42,33 @@ object CrossSourceResolver {
      * 音质跟随设置：无损/Hi-Res 优先 flac，其余用 mp3。
      */
     suspend fun resolve(context: Context, song: Song): String? {
+        if (!ResolvePrefs.enabled(context)) return null
         cached(song)?.let { return it }
         val title = song.title.trim()
         if (title.isBlank()) return null
 
         val keyword = if (song.author.isBlank()) title else "$title ${song.author}"
-        val hits = runCatching { KuwoApi.search(keyword) }.getOrNull().orEmpty()
-        val best = CrossSourceMatcher.pickBest(hits, title, song.author) ?: return null
-
         val level = AudioQualityStore.current(context)
         val lossless = level == AudioQualityStore.LOSSLESS || level == AudioQualityStore.HIRES
-        val url = KuwoApi.playUrl(best.rid, lossless) ?: return null
-        put(song, url)
-        return url
+
+        // 第一顺位：酷我（免登录给无损 FLAC）
+        val kuwoHits = runCatching { KuwoApi.search(keyword) }.getOrNull().orEmpty()
+        CrossSourceMatcher.pickBest(kuwoHits, title, song.author)?.let { best ->
+            KuwoApi.playUrl(best.rid, lossless)?.let { url ->
+                put(song, url)
+                return url
+            }
+        }
+
+        // 第二顺位：咪咕
+        val miguHits = runCatching { MiguApi.search(keyword) }.getOrNull().orEmpty()
+        CrossSourceMatcher.pickBestMigu(miguHits, title, song.author)?.let { best ->
+            MiguApi.playUrl(best, lossless)?.let { url ->
+                put(song, url)
+                return url
+            }
+        }
+        return null
     }
 
     /** 清空缓存（测试用） */

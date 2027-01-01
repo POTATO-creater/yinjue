@@ -2,6 +2,7 @@ package com.yinjue.music
 
 import com.yinjue.music.data.remote.CrossSourceMatcher
 import com.yinjue.music.data.remote.KuwoApi
+import com.yinjue.music.data.remote.MiguApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -44,6 +45,16 @@ class CrossSourceMatcherTest {
         )
         val best = CrossSourceMatcher.pickBest(hits, "晴天", "周杰伦")
         assertEquals("b", best?.rid)
+    }
+
+    @Test
+    fun miguCandidatesUseSameMatching() {
+        val hits = listOf(
+            MiguApi.Hit("2", "2", "晴天", "翻唱歌手甲", emptyList()),
+            MiguApi.Hit("1", "1", "晴天", "周杰伦", emptyList())
+        )
+        assertEquals("1", CrossSourceMatcher.pickBestMigu(hits, "晴天", "周杰伦")?.contentId)
+        assertNull(CrossSourceMatcher.pickBestMigu(hits, "夜曲", "周杰伦"))
     }
 
     @Test

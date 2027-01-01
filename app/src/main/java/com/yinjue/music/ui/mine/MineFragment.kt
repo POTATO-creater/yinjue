@@ -36,6 +36,7 @@ import com.yinjue.music.update.UpdateRoute
 import com.yinjue.music.update.UpdateState
 import com.yinjue.music.util.ApiSourceStore
 import com.yinjue.music.util.AudioQualityStore
+import com.yinjue.music.util.ResolvePrefs
 import com.yinjue.music.util.AuthCookieStore
 import com.yinjue.music.util.Format
 import com.yinjue.music.util.StyleKit
@@ -86,6 +87,7 @@ class MineFragment : Fragment() {
         binding.rowAccount.setOnClickListener { onAccountRowClick() }
         binding.rowOnline.setOnClickListener { startActivity(Intent(requireContext(), OnlineHubActivity::class.java)) }
         binding.rowQuality.setOnClickListener { chooseQuality() }
+        binding.rowResolve.setOnClickListener { toggleResolve() }
         binding.rowTheme.setOnClickListener { chooseTheme() }
         binding.rowDataSource.setOnClickListener { chooseDataSource() }
         binding.rowRoute.setOnClickListener { toggleRoute() }
@@ -97,6 +99,7 @@ class MineFragment : Fragment() {
         StyleKit.applyHero(binding.tvTitle)
         refreshAccount()
         refreshQuality()
+        refreshResolve()
         refreshDataSource()
         refreshRoute()
 
@@ -425,6 +428,26 @@ class MineFragment : Fragment() {
     private fun refreshQuality() {
         val b = _binding ?: return
         b.tvQualityAction.text = AudioQualityStore.labelOf(b.root.context)
+    }
+
+    private fun toggleResolve() {
+        val ctx = context ?: return
+        val on = !ResolvePrefs.enabled(ctx)
+        ResolvePrefs.set(ctx, on)
+        refreshResolve()
+        Toast.makeText(
+            ctx,
+            if (on) R.string.resolve_toast_on else R.string.resolve_toast_off,
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun refreshResolve() {
+        val b = _binding ?: return
+        val ctx = b.root.context
+        b.tvResolveAction.text = ctx.getString(
+            if (ResolvePrefs.enabled(ctx)) R.string.resolve_on else R.string.resolve_off
+        )
     }
 
     // ---------------- 配色与下载线路 ----------------
