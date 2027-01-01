@@ -1,9 +1,9 @@
 {
-  "versionCode": 29,
-  "versionName": "1.0.28",
-  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.28/yinjue-1.0.28.apk",
-  "size": 3975031,
-  "changelog": "- feat: v1.0.28 跨平台换源解析引擎（酷我直链直连 + 播放失败自动换源）",
+  "versionCode": 30,
+  "versionName": "1.0.29",
+  "url": "https://v4.gh-proxy.org/https://github.com/POTATO-creater/yinjue/releases/download/v1.0.29/yinjue-1.0.29.apk",
+  "size": 3977679,
+  "changelog": "- feat: v1.0.29 下载完成后写入 ID3 标签（标题/歌手/歌词/封面）",
   "force": false,
   "minVersionCode": 0
 }
