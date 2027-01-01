@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** 三套界面风格（黑胶夜听 / 清透日间 / 沉浸动态）的属性与排版回归 */
+/** 墨 / 纸两套风格的属性与排版回归 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [27])
 class StyleThemeTest {
@@ -21,12 +21,8 @@ class StyleThemeTest {
     fun everyThemeDeclaresStyleAndGlow() {
         val ctx = ApplicationProvider.getApplicationContext<App>()
         val expected = mapOf(
-            ThemeStore.DARK to ThemeStore.STYLE_VINYL,
-            ThemeStore.LIGHT to ThemeStore.STYLE_PAPER,
-            ThemeStore.IMMERSIVE to ThemeStore.STYLE_IMMERSIVE,
-            ThemeStore.BLUE to ThemeStore.STYLE_CLASSIC,
-            ThemeStore.GREEN to ThemeStore.STYLE_CLASSIC,
-            ThemeStore.RED to ThemeStore.STYLE_CLASSIC
+            ThemeStore.DARK to ThemeStore.STYLE_INK,
+            ThemeStore.LIGHT to ThemeStore.STYLE_PAPER
         )
         for (option in ThemeStore.options) {
             val themed = ContextThemeWrapper(ctx, option.style)
@@ -43,35 +39,33 @@ class StyleThemeTest {
     fun styleHelpersFollowSelection() {
         val ctx = ApplicationProvider.getApplicationContext<App>()
         try {
-            ThemeStore.set(ctx, ThemeStore.IMMERSIVE)
-            check(ThemeStore.themeStyle(ctx) == R.style.Theme_YinJue_Immersive)
-            check(ThemeStore.launchStyle(ctx) == R.style.Theme_YinJue_Immersive_Launch)
-            check(ThemeStore.optionOf(ThemeStore.IMMERSIVE).label.contains("沉浸"))
-            check(ThemeStore.isImmersive(ContextThemeWrapper(ctx, ThemeStore.themeStyle(ctx))))
-
             ThemeStore.set(ctx, ThemeStore.LIGHT)
             check(ThemeStore.isPaper(ContextThemeWrapper(ctx, ThemeStore.themeStyle(ctx))))
+            check(!ThemeStore.isInk(ContextThemeWrapper(ctx, ThemeStore.themeStyle(ctx))))
 
             ThemeStore.set(ctx, ThemeStore.DARK)
-            check(ThemeStore.isVinyl(ContextThemeWrapper(ctx, ThemeStore.themeStyle(ctx))))
+            check(ThemeStore.isInk(ContextThemeWrapper(ctx, ThemeStore.themeStyle(ctx))))
         } finally {
             ThemeStore.set(ctx, ThemeStore.DARK)
         }
     }
 
     @Test
-    fun heroTitleIsLargerOnPaperThanVinyl() {
+    fun heroTitleIsSerifAndLargerOnPaper() {
         val ctx = ApplicationProvider.getApplicationContext<App>()
         val paper = TextView(ContextThemeWrapper(ctx, R.style.Theme_YinJue_Light)).apply {
             textSize = 16f
             StyleKit.applyHero(this)
         }
-        val vinyl = TextView(ContextThemeWrapper(ctx, R.style.Theme_YinJue)).apply {
+        val ink = TextView(ContextThemeWrapper(ctx, R.style.Theme_YinJue)).apply {
             textSize = 16f
             StyleKit.applyHero(this)
         }
-        check(paper.textSize > vinyl.textSize) { "纸白风格的大标题应明显大于黑胶夜听" }
-        check(paper.textSize > 20f) { "纸白大标题字号未放大" }
+        check(paper.textSize > ink.textSize) { "纸的主题大标题应略大于墨" }
+        check(ink.textSize > 20f) { "大标题字号未放大" }
+        check(ink.typeface == android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)) {
+            "大标题应使用衬线粗体"
+        }
     }
 
     @Test

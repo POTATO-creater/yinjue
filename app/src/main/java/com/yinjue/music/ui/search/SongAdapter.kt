@@ -28,6 +28,7 @@ class SongAdapter(
         val song = getItem(position)
         val b = holder.binding
 
+        b.tvIndex.text = String.format(java.util.Locale.US, "%02d", position + 1)
         b.tvTitle.text = song.displayTitle
         b.tvAuthor.text = song.displayAuthor
 

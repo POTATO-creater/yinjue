@@ -14,8 +14,10 @@ import com.yinjue.music.data.local.SongStore
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.CrossSourceResolver
 import com.yinjue.music.data.remote.NcmExtraApi
+import com.yinjue.music.data.remote.SourceChain
 import com.yinjue.music.data.repo.MusicRepository
 import com.yinjue.music.util.ApiSourceStore
+import com.yinjue.music.util.AudioQualityStore
 import com.yinjue.music.util.AuthCookieStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 全局播放控制。
@@ -53,6 +56,9 @@ object PlayerHolder {
     /** 换源播放：同一首歌只自动换一次，换完的链接直接记进缓存 */
     private var lastFallbackKey: String = ""
     private var fallbackJob: Job? = null
+
+    /** 建队列前补链的任务（自建源搜索结果的歌没有 url，要先解析） */
+    private var queueJob: Job? = null
 
     private val _queue = MutableStateFlow<List<Song>>(emptyList())
     val queue: StateFlow<List<Song>> = _queue
@@ -140,16 +146,39 @@ object PlayerHolder {
 
         _queue.value = songs
         lastFallbackKey = ""
+        scrobbleKey = ""
+        val index = startIndex.coerceIn(0, songs.lastIndex)
+        _current.value = songs.getOrNull(index)
+        SongStore.addRecent(songs[index])
+
+        // 自建源搜出来的歌没有直链，先按链路补齐再交给播放器；其余情况直接起播
+        if (songs.any { !it.hasPlayUrl() && it.server != "local" }) {
+            queueJob?.cancel()
+            queueJob = scope.launch {
+                val ctx = appContext ?: return@launch
+                val level = AudioQualityStore.current(ctx)
+                val lossless = level == AudioQualityStore.LOSSLESS || level == AudioQualityStore.HIRES
+                val filled = withContext(Dispatchers.IO) {
+                    songs.map { s ->
+                        if (s.hasPlayUrl() || s.server == "local") s
+                        else s.copy(url = SourceChain.resolve(ctx, s, lossless).orEmpty())
+                    }
+                }
+                val ctrl = controller ?: return@launch
+                if (_queue.value != songs) return@launch
+                startQueue(ctrl, filled, startIndex)
+            }
+        } else {
+            startQueue(c, songs, startIndex)
+        }
+    }
+
+    private fun startQueue(c: MediaController, songs: List<Song>, startIndex: Int) {
         val items = songs.map { song -> song.toMediaItem() }
         val index = startIndex.coerceIn(0, items.lastIndex)
-
         c.setMediaItems(items, index, 0L)
         c.prepare()
         c.play()
-
-        scrobbleKey = ""
-        _current.value = songs.getOrNull(index)
-        SongStore.addRecent(songs[index])
     }
 
     fun toggle() {

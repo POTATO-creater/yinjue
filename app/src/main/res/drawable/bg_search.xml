@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 搜索框：玻璃质感卡片（渐变表面 + 细描边 + 大圆角），随主题变色 -->
+<!-- 搜索框：实色表面 + 细描边 + 2dp 小圆角，去掉渐变与玻璃质感 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:startColor="?attr/yinSurface"
-        android:endColor="?attr/yinSurface2" />
-    <corners android:radius="16dp" />
+    <solid android:color="?attr/yinSurface" />
+    <corners android:radius="3dp" />
     <stroke android:width="1dp" android:color="?attr/yinLine" />
 </shape>

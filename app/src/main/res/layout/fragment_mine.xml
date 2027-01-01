@@ -1,43 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    「我的」页。
-    这里只放「跟账号/App 本身有关」的东西：版本、更新、缓存、更新源。
-    音乐相关的操作都在另外三个 Tab 里，不混在一起。
+    我的页（v1.0.31 重排）：头像页眉 + 三组设置。
+    每行 = 标题 / 说明 / 右侧动作，行间 1dp 发丝线；分组用 10sp 字距标签拉开。
 -->
-<ScrollView xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="28dp">
 
-        <!-- 标题 -->
-        <TextView
-            android:id="@+id/tv_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp"
-            android:text="@string/mine_title"
-            android:textColor="?attr/yinTextPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <!-- 版本信息 -->
+        <!-- 页眉 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="16dp">
+            android:paddingStart="20dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="18dp">
 
             <ImageView
                 android:layout_width="46dp"
@@ -46,30 +34,35 @@
                 android:contentDescription="@string/app_name"
                 android:padding="12dp"
                 android:src="@drawable/ic_music"
-                app:tint="?attr/yinAccent" />
+                app:tint="?attr/yinTextPrimary" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
+                    style="@style/Text.Eyebrow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/app_name"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:text="PROFILE" />
+
+                <TextView
+                    android:id="@+id/tv_title"
+                    style="@style/Text.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/mine_title" />
 
                 <TextView
                     android:id="@+id/tv_version"
+                    style="@style/Text.Meta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textColor="?attr/yinTextSecondary"
-                    android:textSize="11sp" />
+                    android:layout_marginTop="4dp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -78,657 +71,549 @@
             android:layout_height="1dp"
             android:background="?attr/yinLine" />
 
-        <!-- 我的歌单：输入网易云歌单 ID 设为我的歌单 -->
+    <TextView
+        style="@style/Text.Section"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="4dp"
+        android:text="PLAYBACK · 播放" />
+
+    <LinearLayout
+        android:id="@+id/row_playlist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
+
         <LinearLayout
-            android:id="@+id/row_playlist"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
-
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/mine_playlist_title"
-                android:src="@drawable/ic_playlist"
-                app:tint="?attr/yinTextSecondary" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/mine_playlist_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/tv_playlist_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="@string/mine_playlist_unset"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_playlist_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/mine_playlist_set"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
+                android:text="@string/mine_playlist_title" />
+            <TextView
+                android:id="@+id/tv_playlist_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/mine_playlist_unset" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 网易云账号：登录方式三选一 / 已登录昵称 / 退出 -->
-        <LinearLayout
-            android:id="@+id/row_account"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tv_playlist_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="@string/mine_playlist_set" />
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/auth_account_title"
-                android:src="@drawable/ic_qr"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/row_quality"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/auth_account_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/tv_account_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="@string/auth_login_hint"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_account_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/auth_login"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 网易云在线：每日推荐 / 私人 FM / 喜欢 / 排行榜等 -->
-        <LinearLayout
-            android:id="@+id/row_online"
-            android:layout_width="match_parent"
+                android:text="@string/quality_title" />
+            <TextView
+                android:id="@+id/tv_quality_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/quality_tip" />
+            <TextView
+            android:id="@+id/tv_quality_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp" />
+    </LinearLayout>
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/online_hub_title"
-                android:src="@drawable/ic_cloud"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/row_resolve"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/online_hub_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/online_hub_tip"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/online_hub_enter"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 播放音质：标准 / 极高 / 无损 / Hi-Res -->
-        <LinearLayout
-            android:id="@+id/row_quality"
-            android:layout_width="match_parent"
+                android:text="@string/resolve_title" />
+            <TextView
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/resolve_tip" />
+            <TextView
+            android:id="@+id/tv_resolve_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp" />
+    </LinearLayout>
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/quality_title"
-                android:src="@drawable/ic_sort"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <TextView
+        style="@style/Text.Section"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="4dp"
+        android:text="SERVICE · 服务" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/quality_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
+    <LinearLayout
+        android:id="@+id/row_online"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:id="@+id/tv_quality_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="@string/quality_tip"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_quality_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
+                android:text="@string/online_hub_title" />
+            <TextView
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/online_hub_tip" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 换源解析：主源失败时自动去酷我 / 咪咕找同款 -->
-        <LinearLayout
-            android:id="@+id/row_resolve"
-            android:layout_width="match_parent"
+        <TextView
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="@string/online_hub_enter" />
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/resolve_title"
-                android:src="@drawable/ic_cloud"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/row_account"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/resolve_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="@string/resolve_tip"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_resolve_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
+                android:text="@string/auth_account_title" />
+            <TextView
+                android:id="@+id/tv_account_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/auth_login_hint" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 配色：暗色/明亮/蓝/绿/红 五套主题 -->
-        <LinearLayout
-            android:id="@+id/row_theme"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tv_account_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="@string/auth_login" />
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/mine_theme_title"
-                android:src="@drawable/ic_palette"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/row_data_source"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/mine_theme_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/tv_theme_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/mine_theme_dark"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
-
-            <View
-                android:id="@+id/v_theme_swatch"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_swatch" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 数据源：主源 nxvav / 备用源自建 API -->
         <LinearLayout
-            android:id="@+id/row_data_source"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
-
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/mine_source_title"
-                android:src="@drawable/ic_server"
-                app:tint="?attr/yinTextSecondary" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/mine_source_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/tv_data_source_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="@string/mine_source_tip"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_data_source_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
+                android:text="@string/mine_source_title" />
+            <TextView
+                android:id="@+id/tv_data_source_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/mine_source_tip" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 下载线路：GitHub 直连 / gh-proxy 中转 -->
-        <LinearLayout
-            android:id="@+id/row_route"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tv_data_source_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="@string/mine_source_action" />
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/mine_route_title"
-                android:src="@drawable/ic_cloud"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/row_route"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/mine_route_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/tv_route_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/mine_route_tip"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_route_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
-        <!-- 检查更新 -->
-        <LinearLayout
-            android:id="@+id/row_update"
-            android:layout_width="match_parent"
+                android:text="@string/mine_route_title" />
+            <TextView
+                android:id="@+id/tv_route_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/mine_route_tip" />
+            <TextView
+            android:id="@+id/tv_route_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp" />
+    </LinearLayout>
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/update_title"
-                android:src="@drawable/ic_update"
-                app:tint="?attr/yinTextSecondary" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+    <TextView
+        style="@style/Text.Section"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="4dp"
+        android:text="SYSTEM · 外观与更新" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/update_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
+    <LinearLayout
+        android:id="@+id/row_theme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
 
-                <TextView
-                    android:id="@+id/tv_update_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_update_action"
-                android:layout_width="wrap_content"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/yinAccent"
-                android:textSize="11.5sp" />
+                android:text="@string/mine_theme_title" />
+            <TextView
+                android:id="@+id/tv_theme_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/mine_theme_dark" />
         </LinearLayout>
+        <View
+            android:id="@+id/v_theme_swatch"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_swatch" />
+    </LinearLayout>
 
-        <!-- 下载进度：只有下载时才显示 -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
+
+    <LinearLayout
+        android:id="@+id/row_update"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/update_title" />
+            <TextView
+                android:id="@+id/tv_update_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="" />
+            <TextView
+            android:id="@+id/tv_update_action"
+            style="@style/Text.Action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:paddingStart="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp" />
+    </LinearLayout>
+    </LinearLayout>
         <ProgressBar
             android:id="@+id/update_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="2dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:max="100"
             android:progress="0"
-            android:progressTint="?attr/yinAccent"
             android:progressBackgroundTint="?attr/yinTrack"
+            android:progressTint="?attr/yinAccent"
             android:visibility="gone" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-        <!-- 清理更新缓存 -->
+    <LinearLayout
+        android:id="@+id/row_clean"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="15dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="15dp">
+
         <LinearLayout
-            android:id="@+id/row_clean"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:contentDescription="@string/update_clean_title"
-                android:src="@drawable/ic_clean"
-                app:tint="?attr/yinTextSecondary" />
-
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/update_clean_title"
-                    android:textColor="?attr/yinTextPrimary"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/tv_clean_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textColor="?attr/yinTextDim"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
+                android:text="@string/update_clean_title" />
+            <TextView
+                android:id="@+id/tv_clean_sub"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="" />
         </LinearLayout>
+    </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="?attr/yinLine" />
 
-        <!-- 更新源：让人知道「检查更新」到底在查哪里；点一下可以自己填地址 -->
+        <!-- 更新源（底部说明区） -->
         <LinearLayout
             android:id="@+id/row_source"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="60dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp">
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="8dp">
 
             <TextView
-                android:layout_width="0dp"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/update_source_title"
-                android:textColor="?attr/yinTextPrimary"
-                android:textSize="13.5sp" />
+                android:text="@string/update_source_title" />
 
             <TextView
                 android:id="@+id/tv_source"
-                android:layout_width="0dp"
+                style="@style/Text.Sub"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1.6"
-                android:ellipsize="middle"
-                android:gravity="end"
-                android:singleLine="true"
-                android:textColor="?attr/yinTextDim"
-                android:textSize="10.5sp" />
+                android:layout_marginTop="4dp"
+                android:text="@string/update_source_none" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/yinLine" />
-
         <TextView
+            style="@style/Text.Meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:lineSpacingExtra="3dp"
-            android:paddingStart="16dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="24dp"
-            android:text="@string/mine_footer"
-            android:textColor="?attr/yinTextDim"
-            android:textSize="10sp" />
-
+            android:paddingStart="20dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="20dp"
+            android:text="@string/mine_footer" />
     </LinearLayout>
 </ScrollView>

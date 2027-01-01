@@ -461,26 +461,31 @@ class MineFragment : Fragment() {
         }
     }
 
-    /** 数据源单选：主源 nxvav（默认）/ 备用源自建 API；附带修改备用源地址入口 */
+    /** 解析链路：三段可各自开关（至少留一段），并附带修改自建服务地址入口 */
     private fun chooseDataSource() {
         val ctx = context ?: return
-        val options = ApiSourceStore.options
-        val checked = options.indexOfFirst { it.id == ApiSourceStore.current(ctx) }.coerceAtLeast(0)
-        val labels = options.map { "${it.label}\n${it.summary}" }.toTypedArray()
+        val opts = ApiSourceStore.chainOptions
+        val enabled = ApiSourceStore.chain(ctx)
+        val checked = BooleanArray(opts.size) { opts[it].id in enabled }
+        val labels = opts.map { "${it.label}\n${it.summary}" }.toTypedArray()
         MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.mine_source_dialog_title)
-            .setSingleChoiceItems(labels, checked) { dialog, which ->
-                val option = options[which]
-                ApiSourceStore.set(ctx, option.id)
-                dialog.dismiss()
-                refreshDataSource()
-                Toast.makeText(
-                    ctx,
-                    getString(R.string.mine_source_saved, option.label),
-                    Toast.LENGTH_SHORT
-                ).show()
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                val id = opts[which].id
+                val cur = ApiSourceStore.chain(ctx).toMutableList()
+                if (isChecked) {
+                    if (id !in cur) cur.add(id)
+                } else {
+                    if (cur.size > 1) cur.remove(id)
+                }
+                // 保持固定顺序：最早 → 自建 → 文档
+                ApiSourceStore.setChain(ctx, opts.map { it.id }.filter { it in cur })
             }
-            .setNeutralButton(R.string.mine_source_edit) { _, _ -> editBackupBase() }
+            .setNeutralButton(R.string.mine_source_edit) { _, _ -> editSelfBase() }
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                refreshDataSource()
+                Toast.makeText(ctx, getString(R.string.mine_source_saved, ApiSourceStore.chainLabel(ctx)), Toast.LENGTH_SHORT).show()
+            }
             .setNegativeButton(R.string.action_cancel, null)
             .show()
     }
@@ -488,41 +493,45 @@ class MineFragment : Fragment() {
     private fun refreshDataSource() {
         val b = _binding ?: return
         val ctx = b.root.context
-        b.tvDataSourceSub.text = ApiSourceStore.labelOf(ctx)
+        b.tvDataSourceSub.text = ApiSourceStore.chainLabel(ctx)
         b.tvDataSourceAction.text = getString(R.string.mine_source_action)
     }
 
-    /** 备用源域名由平台分配，可能变化，允许在 App 内直接改而不用重编译 */
-    private fun editBackupBase() {
+    /** 自建服务地址与分享码可能变化，允许在 App 内直接改而不用重编译 */
+    private fun editSelfBase() {
         val ctx = context ?: return
         val density = resources.displayMetrics.density
         val pad = (16 * density).toInt()
-        val input = EditText(ctx).apply {
-            setText(ApiSourceStore.backupBase(ctx))
-            hint = getString(R.string.mine_source_base_hint)
-            setSingleLine(false)
-            minLines = 2
+        fun field(value: String, hint: String): EditText = EditText(ctx).apply {
+            setText(value)
+            this.hint = hint
+            setSingleLine(true)
             textSize = 12f
             setTextColor(ThemeColors.textPrimary(ctx))
             setHintTextColor(ThemeColors.textDim(ctx))
             setPadding(pad, pad / 2, pad, pad / 2)
             setSelection(text.length)
         }
-        val wrapper = FrameLayout(ctx).apply {
+        val baseInput = field(ApiSourceStore.selfBase(ctx), "https://")
+        val codeInput = field(ApiSourceStore.selfCode(ctx), getString(R.string.mine_source_code_hint))
+        val wrapper = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(pad / 2, pad / 4, pad / 2, 0)
-            addView(input)
+            addView(baseInput)
+            addView(codeInput)
         }
         MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.mine_source_base_title)
             .setMessage(R.string.mine_source_base_tip)
             .setView(wrapper)
             .setPositiveButton(R.string.action_save) { _, _ ->
-                val url = input.text.toString().trim().trimEnd('/')
+                val url = baseInput.text.toString().trim().trimEnd('/')
                 if (url.isNotEmpty() && !url.startsWith("http")) {
                     Toast.makeText(ctx, R.string.mine_source_base_invalid, Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
-                ApiSourceStore.setBackupBase(ctx, url)
+                ApiSourceStore.setSelf(ctx, url, codeInput.text.toString())
+                refreshDataSource()
                 Toast.makeText(ctx, R.string.mine_source_base_saved, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.action_cancel, null)

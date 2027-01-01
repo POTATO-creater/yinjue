@@ -63,20 +63,21 @@
     <!-- 我的 -->
     <string name="mine_title">我的</string>
     <string name="mine_theme_title">配色</string>
-    <string name="mine_theme_dark">黑胶夜听 · 暗</string>
+    <string name="mine_theme_dark">墨 · 暗</string>
     <string name="mine_theme_dialog_title">选择配色</string>
     <string name="mine_theme_saved">已切换配色</string>
     <string name="mine_source_title">数据源</string>
-    <string name="mine_source_tip">切换搜索、播放与歌词接口</string>
+    <string name="mine_source_tip">搜索、直链、歌词按顺序兜底</string>
     <string name="mine_source_action">切换</string>
-    <string name="mine_source_dialog_title">选择数据源</string>
-    <string name="mine_source_edit">修改备用源地址</string>
-    <string name="mine_source_saved">已切换数据源：%1$s</string>
-    <string name="mine_source_base_title">备用源地址</string>
+    <string name="mine_source_dialog_title">解析链路（勾选启用，按顺序兜底）</string>
+    <string name="mine_source_edit">自建服务地址</string>
+    <string name="mine_source_saved">已更新解析链路：%1$s</string>
+    <string name="mine_source_base_title">自建解析服务</string>
     <string name="mine_source_base_hint">https://…</string>
-    <string name="mine_source_base_tip">自建 NeteaseCloudMusicApi 的根地址，不带末尾斜杠。</string>
-    <string name="mine_source_base_saved">已保存备用源地址</string>
+    <string name="mine_source_base_tip">自建 yinjue-api 的根地址（不带末尾斜杠）与分享码；留空则用默认地址。</string>
+    <string name="mine_source_base_saved">已保存自建服务地址</string>
     <string name="mine_source_base_invalid">地址要以 http 开头</string>
+    <string name="mine_source_code_hint">分享码（没有就留空）</string>
     <string name="mine_route_title">下载线路</string>
     <string name="mine_route_tip">更新安装包时可选 GitHub 直连或中转</string>
     <string name="mine_route_proxy">gh-proxy 中转</string>
@@ -177,6 +178,7 @@
     <string name="already_downloaded">这首已经下过了</string>
     <string name="downloaded">已下载</string>
     <string name="action_play">播放</string>
+    <string name="action_next">下一首</string>
     <string name="action_download">下载</string>
     <string name="tag_sq">SQ</string>
     <string name="tag_hq">HQ</string>
@@ -279,7 +281,7 @@
     <string name="quality_tip">仅备用源生效，会员音质需登录</string>
     <string name="quality_saved">已切换音质，下次搜索/播放生效</string>
     <string name="resolve_title">换源解析</string>
-    <string name="resolve_tip">主源失败时自动到酷我 / 咪咕找同款</string>
+    <string name="resolve_tip">直链失败时按链路换源并回退到酷我 / 咪咕</string>
     <string name="resolve_on">已开启</string>
     <string name="resolve_off">已关闭</string>
     <string name="resolve_toast_on">已开启换源解析</string>

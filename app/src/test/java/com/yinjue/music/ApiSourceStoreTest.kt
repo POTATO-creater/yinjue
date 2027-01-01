@@ -14,27 +14,44 @@ class ApiSourceStoreTest {
     private val ctx get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun defaultsToPrimary() {
+    fun defaultChainIsLegacyThenSelfThenDoc() {
         ctx.getSharedPreferences("yinjue_api_source", 0).edit().clear().commit()
-        check(ApiSourceStore.current(ctx) == ApiSourceStore.PRIMARY) { "默认应为主源" }
-        check(ApiSourceStore.backupBase(ctx) == ApiSourceStore.DEFAULT_BACKUP_BASE) { "默认备用源地址错误" }
+        check(ApiSourceStore.chain(ctx) == listOf(ApiSourceStore.LEGACY, ApiSourceStore.SELF, ApiSourceStore.DOC)) {
+            "默认链路应为 最早签名源 → 自建 → 文档接口"
+        }
+        check(ApiSourceStore.chainLabel(ctx).startsWith("最早签名源")) { "链路文案不对" }
+        check(ApiSourceStore.selfBase(ctx) == ApiSourceStore.DEFAULT_SELF_BASE) { "默认自建地址错误" }
+        check(ApiSourceStore.selfCode(ctx) == ApiSourceStore.DEFAULT_SELF_CODE) { "默认分享码错误" }
     }
 
     @Test
-    fun switchAndRememberBackupBase() {
-        ApiSourceStore.set(ctx, ApiSourceStore.BACKUP)
-        check(ApiSourceStore.current(ctx) == ApiSourceStore.BACKUP) { "切换备用源失败" }
-        check(ApiSourceStore.labelOf(ctx).contains("备用源")) { "标签应显示备用源" }
+    fun toggleKeepsAtLeastOneStage() {
+        ctx.getSharedPreferences("yinjue_api_source", 0).edit().clear().commit()
+        ApiSourceStore.toggle(ctx, ApiSourceStore.SELF)
+        check(ApiSourceStore.SELF !in ApiSourceStore.chain(ctx)) { "关闭自建失败" }
+        // 关到只剩一段后，再关也不生效
+        ApiSourceStore.toggle(ctx, ApiSourceStore.LEGACY)
+        ApiSourceStore.toggle(ctx, ApiSourceStore.DOC)
+        check(ApiSourceStore.chain(ctx).size == 1) { "链路至少要保留一段" }
+        ApiSourceStore.setChain(ctx, listOf(ApiSourceStore.LEGACY, ApiSourceStore.SELF, ApiSourceStore.DOC))
+    }
 
-        ApiSourceStore.setBackupBase(ctx, "https://example.com/ncm/")
-        check(ApiSourceStore.backupBase(ctx) == "https://example.com/ncm") { "应去掉末尾斜杠" }
+    @Test
+    fun saveSelfBaseAndCode() {
+        ApiSourceStore.setSelf(ctx, "https://example.com/api/", "abc123")
+        check(ApiSourceStore.selfBase(ctx) == "https://example.com/api") { "应去掉末尾斜杠" }
+        check(ApiSourceStore.selfCode(ctx) == "abc123")
+        ApiSourceStore.setSelf(ctx, "", "")
+        check(ApiSourceStore.selfBase(ctx) == ApiSourceStore.DEFAULT_SELF_BASE) { "留空应回退默认地址" }
+    }
 
-        ApiSourceStore.setBackupBase(ctx, "")
-        check(ApiSourceStore.backupBase(ctx) == ApiSourceStore.DEFAULT_BACKUP_BASE) { "清空应恢复默认" }
-
-        ApiSourceStore.set(ctx, "unknown")
-        check(ApiSourceStore.current(ctx) == ApiSourceStore.BACKUP) { "非法值不应覆盖" }
-        ApiSourceStore.set(ctx, ApiSourceStore.PRIMARY)
-        check(ApiSourceStore.current(ctx) == ApiSourceStore.PRIMARY) { "切回主源失败" }
+    @Test
+    fun loginGatewayStaysOnSeparateKey() {
+        ctx.getSharedPreferences("yinjue_api_source", 0).edit().clear().commit()
+        check(ApiSourceStore.backupBase(ctx) == ApiSourceStore.DEFAULT_BACKUP_BASE)
+        check(ApiSourceStore.current(ctx) == ApiSourceStore.PRIMARY)
+        ApiSourceStore.setBackupBase(ctx, "https://ncm.example.com/")
+        check(ApiSourceStore.backupBase(ctx) == "https://ncm.example.com")
+        ctx.getSharedPreferences("yinjue_api_source", 0).edit().clear().commit()
     }
 }

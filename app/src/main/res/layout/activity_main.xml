@@ -1,30 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    主界面。
-    v1.0.27 起根布局改成 FrameLayout：
-    - v_main_ambient 在内容下层：黑胶夜听时是顶部暗红光晕，沉浸动态时是跟随封面取色的渐变；
-    - main_content 承载原有内容，沉浸动态下通过 fitsSystemWindows 让出透明状态栏高度，
-      ambient 层则延伸铺满状态栏区域。
+    主界面（v1.0.31 重排）：
+    从下到上是一条连续的纸面：内容区 → 迷你播放条 → 1dp 发丝线 → 文字页签。
+    没有氛围光晕层，没有图标页签，靠字号/字重/发丝线区分层级。
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/yinBg">
-
-    <!-- 氛围光晕层（代码里按当前风格绘制） -->
-    <View
-        android:id="@+id/v_main_ambient"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@android:color/transparent" />
+    android:background="?attr/yinBg"
+    android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/main_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fitsSystemWindows="?attr/yinFitsSystem"
         android:orientation="vertical">
 
         <FrameLayout
@@ -44,25 +35,27 @@
             android:background="?attr/yinLine" />
 
         <!--
-            底部导航用 TabLayout 而不是 BottomNavigationView：
-            后者在 Material 里有「最多 5 项」的硬限制。
-            现在 4 个页签（发现/播客/音乐库/我的），其中发现含推荐+搜索、音乐库含下载+本地。
-            页签在代码里动态 addTab（见 MainActivity.setupBottomNav），图标与文字用 selector 着色。
+            底部导航：纯文字页签，选中项顶部压一条 2dp 强调色短线。
+            用 TabLayout 而不是 BottomNavigationView：后者硬限制 5 项。
         -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/bottom_nav"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:background="?attr/yinBg"
-            app:tabIndicatorHeight="0dp"
-            app:tabIconTint="@color/nav_item"
-            app:tabTextColor="@color/nav_item"
-            app:tabRippleColor="?attr/yinSurface2"
+            app:tabIndicatorColor="?attr/yinAccent"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorGravity="top"
+            app:tabIndicatorHeight="2dp"
             app:tabMode="fixed"
             app:tabGravity="fill"
             app:tabMinWidth="0dp"
             app:tabPaddingStart="2dp"
-            app:tabPaddingEnd="2dp" />
+            app:tabPaddingEnd="2dp"
+            app:tabRippleColor="?attr/yinSurface"
+            app:tabSelectedTextColor="?attr/yinTextPrimary"
+            app:tabTextAppearance="@style/TextAppearance.YinJue.Tab"
+            app:tabTextColor="?attr/yinTextDim" />
     </LinearLayout>
 
-</FrameLayout>
+</LinearLayout>

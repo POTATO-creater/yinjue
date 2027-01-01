@@ -40,7 +40,7 @@ object ThemeChooserDialog {
             addView(container)
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (420 * density).toInt()
+                (300 * density).toInt()
             )
         }
 
@@ -63,13 +63,13 @@ object ThemeChooserDialog {
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(10), dp(11), dp(10), dp(11))
+                setPadding(dp(12), dp(14), dp(12), dp(14))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = dp(6) }
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(14).toFloat()
+                    cornerRadius = dp(3).toFloat()
                     setColor(surface)
                     setStroke(dp(if (selected) 1.5f.toInt().coerceAtLeast(1) else 1), if (selected) accent else line)
                 }
@@ -85,7 +85,7 @@ object ThemeChooserDialog {
             val swatch = FrameLayout(context).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(12).toFloat()
+                    cornerRadius = dp(3).toFloat()
                     setColor(bg)
                     setStroke(dp(1), line)
                 }
@@ -110,7 +110,7 @@ object ThemeChooserDialog {
             texts.addView(TextView(context).apply {
                 text = option.label
                 setTextColor(textPrimary)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             })
             texts.addView(TextView(context).apply {

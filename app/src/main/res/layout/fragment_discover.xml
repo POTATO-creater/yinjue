@@ -1,42 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    发现页（v1.0.31 重排）：眉标 → 衬线大标题 → 细线下的小字说明 → 搜索 → 曲目表。
+    层次靠字号与留白拉开，不用卡片和圆角胶囊。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- 标题 + 数据源说明 + 换一批 -->
+    <!-- 页眉：眉标 + 衬线标题 + 换一批 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
+        android:gravity="bottom"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="10dp">
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="4dp">
 
-        <TextView
-            android:id="@+id/tv_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/discover_recommend"
-            android:textColor="?attr/yinTextPrimary"
-            android:textSize="19sp"
-            android:textStyle="bold" />
-
-        <Space
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Text.Eyebrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="DISCOVER" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/discover_recommend" />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btn_refresh"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/discover_refresh"
-            android:padding="8dp"
+            android:padding="10dp"
             android:src="@drawable/ic_sort"
             app:tint="?attr/yinTextSecondary" />
     </LinearLayout>
@@ -45,20 +56,20 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="20dp"
         android:background="@drawable/bg_search"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="12dp"
-        android:paddingTop="2dp"
-        android:paddingEnd="4dp"
-        android:paddingBottom="2dp">
+        android:paddingTop="1dp"
+        android:paddingEnd="2dp"
+        android:paddingBottom="1dp">
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:contentDescription="@string/hint_search"
             android:src="@drawable/ic_search"
             app:tint="?attr/yinTextDim" />
@@ -67,7 +78,7 @@
             android:id="@+id/et_search"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:background="@null"
             android:hint="@string/hint_search"
@@ -75,43 +86,44 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
             android:textColor="?attr/yinTextPrimary"
             android:textColorHint="?attr/yinTextDim"
             android:textSize="14sp" />
 
         <ImageButton
             android:id="@+id/btn_clear_search"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_cancel"
-            android:padding="9dp"
+            android:padding="10dp"
             android:src="@drawable/ic_clean"
             android:visibility="gone"
             app:tint="?attr/yinTextDim" />
 
         <ImageButton
             android:id="@+id/btn_search"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/hint_search"
-            android:padding="9dp"
+            android:padding="11dp"
             android:src="@drawable/ic_search"
             app:tint="?attr/yinAccent" />
     </LinearLayout>
 
-    <!-- 搜索类型：歌曲 / 专辑 / 歌手 / 歌单 / 播客（备用源全类型搜索） -->
+    <!-- 搜索类型：歌曲 / 专辑 / 歌手 / 歌单 / 播客 -->
     <HorizontalScrollView
         android:id="@+id/type_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/type_chips"
@@ -122,13 +134,18 @@
 
     <TextView
         android:id="@+id/tv_subtitle"
+        style="@style/Text.Meta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingBottom="8dp"
-        android:text="@string/discover_recommend_tip"
-        android:textColor="?attr/yinTextDim"
-        android:textSize="11sp" />
+        android:paddingStart="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="10dp"
+        android:text="@string/discover_recommend_tip" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/yinLine" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -140,8 +157,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="4dp"
-            android:paddingBottom="12dp" />
+            android:paddingBottom="16dp" />
 
         <LinearLayout
             android:id="@+id/empty_container"
@@ -153,8 +169,8 @@
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:contentDescription="@string/discover_recommend"
                 android:src="@drawable/ic_cloud"
                 app:tint="?attr/yinTextDim" />
@@ -163,7 +179,7 @@
                 android:id="@+id/tv_empty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:text="@string/discover_empty"
                 android:textColor="?attr/yinTextDim"
@@ -178,7 +194,7 @@
             android:background="?attr/yinBg"
             android:clipToPadding="false"
             android:paddingTop="4dp"
-            android:paddingBottom="12dp"
+            android:paddingBottom="16dp"
             android:visibility="gone" />
 
         <TextView
@@ -186,7 +202,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="6dp"
@@ -197,8 +213,8 @@
 
         <ProgressBar
             android:id="@+id/pb_discover"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="center"
             android:indeterminateTint="?attr/yinAccent"
             android:visibility="gone" />

@@ -2,16 +2,20 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        六套主题共用一套 attr 语义，具体色值见 colors.xml。
-        切换配色 = setTheme(对应 Theme) + recreate()，所有界面同步生效。
+        两套配色共用一套 attr 语义（具体色值见 colors.xml）：
+        1. Theme.YinJue        墨 · 暗（默认）
+        2. Theme.YinJue.Light  纸 · 亮
 
-        其中三套带风格开关（yinStyle）：
-        - vinyl      黑胶夜听：暗红光晕 + 黑胶纹理 + 呼吸光效
-        - paper      清透日间：纸白底 + 墨黑字 + 朱红 + 杂志大标题
-        - immersive  沉浸动态：状态栏透明 + 背景/光晕跟随封面取色
-
-        注意：不要用 DayNight / 跟随系统，主题完全由用户在「我的 → 配色」里决定。
+        排版层级（v1.0.31）：
+          Text.Display   衬线大标题（页面首屏）
+          Text.Eyebrow   字距拉开的眉标（小号、全大写英文或两字中文标签）
+          Text.RowTitle  列表主标题
+          Text.RowSub    列表副标题
+          Text.Meta      元信息（时长、码率、数量）
+          Text.Action    文字按钮（强调色）
+        不使用 DayNight，主题完全由用户在「我的 → 配色」里决定。
     -->
+
     <style name="Theme.YinJue.Base" parent="Theme.MaterialComponents.NoActionBar">
         <item name="colorPrimary">?attr/yinAccent</item>
         <item name="colorPrimaryVariant">?attr/yinAccent</item>
@@ -37,7 +41,6 @@
         <item name="alertDialogTheme">@style/ThemeOverlay.YinJue.Dialog</item>
     </style>
 
-    <!-- Material 弹窗跟随当前主题（选配色、更新提示、输入框弹窗等） -->
     <style name="ThemeOverlay.YinJue.Dialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
         <item name="colorSurface">?attr/yinSurface</item>
         <item name="colorOnSurface">?attr/yinTextPrimary</item>
@@ -48,7 +51,7 @@
         <item name="android:windowBackground">?attr/yinSurface</item>
     </style>
 
-    <!-- 1. 黑胶夜听 · 暗（默认） -->
+    <!-- 1. 墨 · 暗（默认） -->
     <style name="Theme.YinJue" parent="Theme.YinJue.Base">
         <item name="yinBg">@color/bg</item>
         <item name="yinSurface">@color/surface</item>
@@ -66,11 +69,11 @@
         <item name="yinLauncherBg">@color/launcher_bg</item>
         <item name="yinLight">false</item>
         <item name="yinGlow">@color/glow</item>
-        <item name="yinStyle">vinyl</item>
+        <item name="yinStyle">ink</item>
         <item name="yinFitsSystem">false</item>
     </style>
 
-    <!-- 2. 清透日间 · 纸白（用 Light 基类，保证系统控件与弹窗也是亮色） -->
+    <!-- 2. 纸 · 亮 -->
     <style name="Theme.YinJue.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">?attr/yinAccent</item>
         <item name="colorPrimaryVariant">?attr/yinAccent</item>
@@ -112,120 +115,15 @@
         <item name="yinFitsSystem">false</item>
     </style>
 
-    <!-- 3. 沉浸动态 · 封面流色（状态栏透明融入，背景由封面取色驱动） -->
-    <style name="Theme.YinJue.Immersive" parent="Theme.YinJue.Base">
-        <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="yinBg">@color/imm_bg</item>
-        <item name="yinSurface">@color/imm_surface</item>
-        <item name="yinSurface2">@color/imm_surface2</item>
-        <item name="yinLine">@color/imm_line</item>
-        <item name="yinLine2">@color/imm_line2</item>
-        <item name="yinTextPrimary">@color/imm_text_primary</item>
-        <item name="yinTextSecondary">@color/imm_text_secondary</item>
-        <item name="yinTextDim">@color/imm_text_dim</item>
-        <item name="yinAccent">@color/imm_accent</item>
-        <item name="yinOrange">@color/imm_orange</item>
-        <item name="yinGreen">@color/imm_green</item>
-        <item name="yinGold">@color/imm_gold</item>
-        <item name="yinTrack">@color/imm_track</item>
-        <item name="yinLauncherBg">@color/imm_launcher_bg</item>
-        <item name="yinLight">false</item>
-        <item name="yinGlow">@color/imm_glow</item>
-        <item name="yinStyle">immersive</item>
-        <item name="yinFitsSystem">true</item>
-    </style>
-
-    <!-- 4. 蓝色 · 深海 -->
-    <style name="Theme.YinJue.Blue" parent="Theme.YinJue.Base">
-        <item name="yinBg">@color/blue_bg</item>
-        <item name="yinSurface">@color/blue_surface</item>
-        <item name="yinSurface2">@color/blue_surface2</item>
-        <item name="yinLine">@color/blue_line</item>
-        <item name="yinLine2">@color/blue_line2</item>
-        <item name="yinTextPrimary">@color/blue_text_primary</item>
-        <item name="yinTextSecondary">@color/blue_text_secondary</item>
-        <item name="yinTextDim">@color/blue_text_dim</item>
-        <item name="yinAccent">@color/blue_accent</item>
-        <item name="yinOrange">@color/blue_orange</item>
-        <item name="yinGreen">@color/blue_green</item>
-        <item name="yinGold">@color/blue_gold</item>
-        <item name="yinTrack">@color/blue_track</item>
-        <item name="yinLauncherBg">@color/blue_launcher_bg</item>
-        <item name="yinLight">false</item>
-        <item name="yinGlow">@color/blue_glow</item>
-        <item name="yinStyle">classic</item>
-        <item name="yinFitsSystem">false</item>
-    </style>
-
-    <!-- 5. 绿色 · 松林 -->
-    <style name="Theme.YinJue.Green" parent="Theme.YinJue.Base">
-        <item name="yinBg">@color/green_bg</item>
-        <item name="yinSurface">@color/green_surface</item>
-        <item name="yinSurface2">@color/green_surface2</item>
-        <item name="yinLine">@color/green_line</item>
-        <item name="yinLine2">@color/green_line2</item>
-        <item name="yinTextPrimary">@color/green_text_primary</item>
-        <item name="yinTextSecondary">@color/green_text_secondary</item>
-        <item name="yinTextDim">@color/green_text_dim</item>
-        <item name="yinAccent">@color/green_accent</item>
-        <item name="yinOrange">@color/green_orange</item>
-        <item name="yinGreen">@color/green_green</item>
-        <item name="yinGold">@color/green_gold</item>
-        <item name="yinTrack">@color/green_track</item>
-        <item name="yinLauncherBg">@color/green_launcher_bg</item>
-        <item name="yinLight">false</item>
-        <item name="yinGlow">@color/green_glow</item>
-        <item name="yinStyle">classic</item>
-        <item name="yinFitsSystem">false</item>
-    </style>
-
-    <!-- 6. 红色 · 绯红 -->
-    <style name="Theme.YinJue.Red" parent="Theme.YinJue.Base">
-        <item name="yinBg">@color/crimson_bg</item>
-        <item name="yinSurface">@color/crimson_surface</item>
-        <item name="yinSurface2">@color/crimson_surface2</item>
-        <item name="yinLine">@color/crimson_line</item>
-        <item name="yinLine2">@color/crimson_line2</item>
-        <item name="yinTextPrimary">@color/crimson_text_primary</item>
-        <item name="yinTextSecondary">@color/crimson_text_secondary</item>
-        <item name="yinTextDim">@color/crimson_text_dim</item>
-        <item name="yinAccent">@color/crimson_accent</item>
-        <item name="yinOrange">@color/crimson_orange</item>
-        <item name="yinGreen">@color/crimson_green</item>
-        <item name="yinGold">@color/crimson_gold</item>
-        <item name="yinTrack">@color/crimson_track</item>
-        <item name="yinLauncherBg">@color/crimson_launcher_bg</item>
-        <item name="yinLight">false</item>
-        <item name="yinGlow">@color/crimson_glow</item>
-        <item name="yinStyle">classic</item>
-        <item name="yinFitsSystem">false</item>
-    </style>
-
-    <!--
-        启动主题：只用于 MainActivity 的冷启动窗口（windowBackground 带音符）。
-        Activity 的 onCreate 第一行会 setTheme 切回对应配色。
-        attachBaseContext 里按用户保存的配色选对应 Launch 主题，避免冷启动闪色。
-    -->
+    <!-- 启动主题：只用于冷启动窗口，避免第一帧闪色 -->
     <style name="Theme.YinJue.Launch" parent="Theme.YinJue">
         <item name="android:windowBackground">@drawable/bg_launch</item>
     </style>
     <style name="Theme.YinJue.Light.Launch" parent="Theme.YinJue.Light">
         <item name="android:windowBackground">@drawable/bg_launch</item>
     </style>
-    <style name="Theme.YinJue.Immersive.Launch" parent="Theme.YinJue.Immersive">
-        <item name="android:windowBackground">@drawable/bg_launch</item>
-    </style>
-    <style name="Theme.YinJue.Blue.Launch" parent="Theme.YinJue.Blue">
-        <item name="android:windowBackground">@drawable/bg_launch</item>
-    </style>
-    <style name="Theme.YinJue.Green.Launch" parent="Theme.YinJue.Green">
-        <item name="android:windowBackground">@drawable/bg_launch</item>
-    </style>
-    <style name="Theme.YinJue.Red.Launch" parent="Theme.YinJue.Red">
-        <item name="android:windowBackground">@drawable/bg_launch</item>
-    </style>
 
+    <!-- 文字按钮 -->
     <style name="Widget.YinJue.Button" parent="Widget.MaterialComponents.Button.TextButton">
         <item name="android:textColor">?attr/yinTextSecondary</item>
         <item name="android:textSize">12sp</item>
@@ -242,21 +140,68 @@
     <!-- 列表主标题 -->
     <style name="Text.Title" parent="">
         <item name="android:textColor">?attr/yinTextPrimary</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.01</item>
     </style>
 
     <!-- 列表副标题 -->
     <style name="Text.Sub" parent="">
         <item name="android:textColor">?attr/yinTextSecondary</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- 分区说明 -->
+    <!-- 分区说明（小标签） -->
     <style name="Text.Section" parent="">
         <item name="android:textColor">?attr/yinTextDim</item>
         <item name="android:textSize">10sp</item>
-        <item name="android:letterSpacing">0.08</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.18</item>
     </style>
 
+    <!-- 页面大标题：衬线，像唱片内页的标题 -->
+    <style name="Text.Display" parent="">
+        <item name="android:textColor">?attr/yinTextPrimary</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- 眉标：大标题上方的一行小字 -->
+    <style name="Text.Eyebrow" parent="">
+        <item name="android:textColor">?attr/yinTextDim</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.2</item>
+    </style>
+
+    <!-- 元信息 -->
+    <style name="Text.Meta" parent="">
+        <item name="android:textColor">?attr/yinTextDim</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- 文字按钮 -->
+    <style name="Text.Action" parent="">
+        <item name="android:textColor">?attr/yinAccent</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- 列表行序号：等宽，像曲目单编号 -->
+    <style name="Text.Index" parent="">
+        <item name="android:textColor">?attr/yinTextDim</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <!-- 底部页签文字 -->
+    <style name="TextAppearance.YinJue.Tab" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
 </resources>

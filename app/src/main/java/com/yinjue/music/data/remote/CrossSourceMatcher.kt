@@ -20,6 +20,20 @@ object CrossSourceMatcher {
         return hits.getOrNull(idx)
     }
 
+    /** 通用版：任意带 title / author 的条目列表 */
+    fun pickBestSong(hits: List<com.yinjue.music.data.model.Song>, title: String, artist: String): com.yinjue.music.data.model.Song? {
+        val idx = bestIndex(hits.map { it.title to it.author }, title, artist)
+        return hits.getOrNull(idx)
+    }
+
+    /** 歌手是否沾边：用于「给了歌手却不匹配就淘汰」的硬门槛 */
+    fun artistMatches(artist: String, candArtist: String): Boolean {
+        val want = normalize(artist)
+        val got = normalize(candArtist)
+        if (want.isEmpty()) return true
+        return artistScore(want, got) >= 0.35
+    }
+
     /** 候选统一打分，返回最合适的那条下标；没有合格返回 -1 */
     private fun bestIndex(cands: List<Pair<String, String>>, title: String, artist: String): Int {
         val nt = normalize(title)

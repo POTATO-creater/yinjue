@@ -7,9 +7,9 @@
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
+    android:paddingStart="20dp"
     android:paddingTop="8dp"
-    android:paddingEnd="16dp"
+    android:paddingEnd="20dp"
     android:paddingBottom="8dp">
 
     <FrameLayout
@@ -47,7 +47,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="?attr/yinTextPrimary"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView

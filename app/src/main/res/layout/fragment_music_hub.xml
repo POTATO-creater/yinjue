@@ -1,23 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 音乐库容器：顶部两个文字页签（下载 / 本地），选中项下方 2dp 强调线 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- 两个子页签：下载 / 本地 -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/hub_tabs"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="50dp"
         android:background="?attr/yinBg"
         app:tabIndicatorColor="?attr/yinAccent"
         app:tabIndicatorHeight="2dp"
         app:tabSelectedTextColor="?attr/yinTextPrimary"
         app:tabTextColor="?attr/yinTextSecondary"
+        app:tabTextAppearance="@style/TextAppearance.YinJue.Tab"
+        app:tabRippleColor="?attr/yinSurface"
         app:tabMode="fixed"
         app:tabGravity="fill"
         app:tabMinWidth="0dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/yinLine" />
 
     <FrameLayout
         android:id="@+id/hub_container"

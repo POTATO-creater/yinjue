@@ -7,11 +7,12 @@ import com.yinjue.music.data.local.PlaylistStore
 import com.yinjue.music.data.model.MyPlaylist
 import com.yinjue.music.data.model.Song
 import com.yinjue.music.data.remote.AuthSigner
-import com.yinjue.music.data.remote.BackupMusicApi
 import com.yinjue.music.data.remote.BackupMusicParser
 import com.yinjue.music.data.remote.DiscoverApi
 import com.yinjue.music.data.remote.MusicApi
+import com.yinjue.music.data.remote.NcmLyricApi
 import com.yinjue.music.data.remote.NcmPlaylistApi
+import com.yinjue.music.data.remote.SourceChain
 import com.yinjue.music.util.ApiSourceStore
 import java.io.File
 
@@ -19,37 +20,32 @@ import java.io.File
  * 仓库层：把「网络接口」和「本地文件」收在一处，
  * 上层（ViewModel / 播放器）只跟这里打交道，不关心数据从哪来。
  *
- * 数据源由「我的 → 数据源」决定，只影响搜索、播放链接与歌词：
- * - 主源（默认）：api.nxvav.cn，HMAC 签名
- * - 备用源：自建 NeteaseCloudMusicApi，网易云原始接口
+ * 搜索、播放直链与歌词统一走 [SourceChain]（最早签名源 → 自建 yinjue-api → 文档接口），
+ * 顺序与开关在「我的 → 解析链路」里配置。
  */
 object MusicRepository {
 
     private fun appContext(): Context? = runCatching { App.instance.applicationContext }.getOrNull()
 
+    /** 搜索：按「我的 → 解析链路」顺序兜底（最早签名源 → 自建 → 文档接口） */
     suspend fun search(server: String, keyword: String): List<Song> {
-        val ctx = appContext()
-        if (ctx != null && ApiSourceStore.current(ctx) == ApiSourceStore.BACKUP) {
-            return BackupMusicApi.search(ctx, keyword)
-        }
-        return MusicApi.search(server, keyword)
+        return SourceChain.search(appContext(), keyword, server)
     }
 
     /**
-     * 解析可播放地址。
-     * 接口返回的 url 已经带好 auth（或来自自建服务的 /song/url），优先直接用；
-     * 万一缺失（比如自己按 ID 构造的 Song），就用本地签名补一个。
+     * 解析可播放地址（同步版本）。
+     * 搜索返回的 url 已经带好 auth，直接用；自建源返回的歌没有 url，
+     * 由播放队列异步补链（见 PlayerHolder.fillMissingUrls）；其余用本地签名补一个。
      */
     fun playUrl(song: Song): String {
         if (song.url.isNotBlank()) return song.url
-        if (song.id.isBlank()) return ""
+        if (song.id.isBlank() || song.server == "self") return ""
         return AuthSigner.audioUrl(song.server, song.id)
     }
 
     /**
      * 取歌词文本。
-     * 本地歌曲直接读文件；备用源歌曲用 ncm://lyric?id= 标记走自建 /lyric，
-     * 失败回退主源签名链接；其余走主源。
+     * 本地歌曲直接读文件；网络歌曲交给 [SourceChain.lyric] 走同一条链路。
      */
     suspend fun lyricText(song: Song): String? {
         if (song.server == "local") {
@@ -61,15 +57,13 @@ object MusicRepository {
             val ctx = appContext()
             val id = BackupMusicParser.idFromLyricRef(song.lrc)
             if (ctx != null && id.isNotBlank()) {
-                BackupMusicApi.lyricText(ctx, id)?.let { return it }
+                NcmLyricApi.lyric(ctx, id).original?.let { return it }
             }
             if (song.id.isBlank()) return null
             return MusicApi.lyric(AuthSigner.lrcUrl(song.server, song.id))
         }
-        val url = song.lrc.ifBlank {
-            if (song.id.isBlank()) "" else AuthSigner.lrcUrl(song.server, song.id)
-        }
-        return MusicApi.lyric(url)
+        val ctx = appContext() ?: return MusicApi.lyric(song.lrc)
+        return SourceChain.lyric(ctx, song)
     }
 
     /** 每日推荐歌曲（发现页） */

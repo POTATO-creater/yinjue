@@ -8,7 +8,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** 五套配色的属性完整性 + 持久化回归 */
+/** 两套配色（墨 / 纸）的属性完整性 + 持久化回归 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [27])
 class ThemeStoreTest {
@@ -19,6 +19,7 @@ class ThemeStoreTest {
         val backgrounds = mutableSetOf<Int>()
         val accents = mutableSetOf<Int>()
 
+        check(ThemeStore.options.size == 2) { "应只有墨 / 纸两套主题" }
         for (option in ThemeStore.options) {
             val themed = android.view.ContextThemeWrapper(ctx, option.style)
             val bg = ThemeColors.bg(themed)
@@ -30,18 +31,27 @@ class ThemeStoreTest {
             backgrounds += bg
             accents += accent
         }
-        check(backgrounds.size == ThemeStore.options.size) { "五套主题底色有重复" }
-        check(accents.size >= 4) { "五套主题强调色过于雷同" }
+        check(backgrounds.size == 2) { "两套主题底色有重复" }
+        check(accents.size == 2) { "两套主题强调色过于雷同" }
     }
 
     @Test
     fun selectionPersists() {
         val ctx = ApplicationProvider.getApplicationContext<App>()
-        check(ThemeStore.current(ctx) == ThemeStore.DARK)
-        ThemeStore.set(ctx, ThemeStore.GREEN)
-        check(ThemeStore.current(ctx) == ThemeStore.GREEN)
-        check(ThemeStore.themeStyle(ctx) == R.style.Theme_YinJue_Green)
-        check(ThemeStore.launchStyle(ctx) == R.style.Theme_YinJue_Green_Launch)
         ThemeStore.set(ctx, ThemeStore.DARK)
+        check(ThemeStore.current(ctx) == ThemeStore.DARK)
+        ThemeStore.set(ctx, ThemeStore.LIGHT)
+        check(ThemeStore.current(ctx) == ThemeStore.LIGHT)
+        check(ThemeStore.themeStyle(ctx) == R.style.Theme_YinJue_Light)
+        check(ThemeStore.launchStyle(ctx) == R.style.Theme_YinJue_Light_Launch)
+        ThemeStore.set(ctx, ThemeStore.DARK)
+    }
+
+    @Test
+    fun legacyThemeIdFallsBackToInk() {
+        val ctx = ApplicationProvider.getApplicationContext<App>()
+        ctx.getSharedPreferences("yinjue_theme", 0).edit().putString("theme_id", "green").commit()
+        check(ThemeStore.current(ctx) == ThemeStore.DARK) { "旧版配色应回落到墨" }
+        ctx.getSharedPreferences("yinjue_theme", 0).edit().putString("theme_id", "dark").commit()
     }
 }

@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 迷你播放条：实色表面 + 顶部 2dp 进度线，方形封面，信息左对齐 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/mini_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_glass_bar"
+    android:background="?attr/yinSurface"
     android:orientation="vertical"
     android:visibility="gone">
 
-    <!-- 顶部一条极细的进度线 -->
     <ProgressBar
         android:id="@+id/mini_progress"
         style="?android:attr/progressBarStyleHorizontal"
@@ -15,33 +16,39 @@
         android:layout_height="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressTint="?attr/yinAccent"
-        android:progressBackgroundTint="?attr/yinSurface2" />
+        android:progressBackgroundTint="?attr/yinTrack"
+        android:progressTint="?attr/yinAccent" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
 
-        <ImageView
-            android:id="@+id/mini_cover"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_cover"
-            android:contentDescription="@string/now_playing"
-            android:padding="10dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_music" />
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_cover">
+
+            <ImageView
+                android:id="@+id/mini_cover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/now_playing"
+                android:padding="11dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_music"
+                app:tint="?attr/yinTextDim" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -53,14 +60,14 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/unknown_song"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/mini_artist"
                 style="@style/Text.Sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="3dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/unknown_artist" />
@@ -72,18 +79,18 @@
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_play"
-            android:padding="10dp"
+            android:padding="11dp"
             android:src="@drawable/ic_play"
             app:tint="?attr/yinTextPrimary" />
 
         <ImageButton
             android:id="@+id/mini_next"
-            android:layout_width="44dp"
+            android:layout_width="40dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/action_play"
-            android:padding="10dp"
-            android:src="@drawable/ic_more"
-            app:tint="?attr/yinTextDim" />
+            android:contentDescription="@string/action_next"
+            android:padding="11dp"
+            android:src="@drawable/ic_next"
+            app:tint="?attr/yinTextSecondary" />
     </LinearLayout>
 </LinearLayout>
